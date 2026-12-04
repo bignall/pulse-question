@@ -266,7 +266,6 @@ final class Questions {
 						'date'       => 'ASC',
 						'ID'         => 'ASC',
 					),
-					'suppress_filters' => true,
 				)
 			)
 		);
@@ -290,7 +289,6 @@ final class Questions {
 						'date' => 'ASC',
 						'ID'   => 'ASC',
 					),
-					'suppress_filters' => true,
 				)
 			)
 		);

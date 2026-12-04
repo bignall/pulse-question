@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.9.7
+Stable tag: 0.9.8
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -22,7 +22,7 @@ Pulse Question asks your visitors one thought-provoking question each day. Membe
 * Your logo and colours on share images, in the email and on the site. It inherits your theme's fonts and follows Automatic.css; restyle with the --pq-accent, --pq-card-bg, --pq-border and --pq-radius CSS properties, or turn the plugin's styles off and use Etch or another builder (pulse_question_view query argument).
 * A setup checklist walks new sites through everything.
 * Questions written by Claude (optional, with your own Anthropic API key): on demand or to keep the queue topped up, waiting for your approval unless you choose otherwise.
-* Answers from logged-in members, with votes, replies and reports. Members can join with their Google account. Today's question has its own answer box, with the top answers so far and recent answers under it. New members are offered your mailing list (FluentCRM), with the boxes ticked by default.
+* Answers from logged-in members, with votes, replies and reports. Members can join with their Google account. Today's question has its own answer box, with the top answers so far and recent answers under it. New members are offered your mailing list (FluentCRM). The boxes start unticked; a setting can tick them.
 * Automatic moderation: Claude checks each answer against your guidelines and publishes it, holds it for you, or keeps it off the site.
 * Daily email: each new question, with yesterday's top answers, sent as a FluentCRM campaign (on this site or another) or by a simple built-in sender with unsubscribe links.
 * Social sharing: a share image for each question, share tags for links, share buttons, and automatic posts through a webhook (Zapier, Make, n8n and others).
@@ -80,6 +80,8 @@ Adds branding settings and a setup checklist, and renames the plugin's data to l
 
 When you use "Write questions with Claude" or automatic top-up, the plugin sends the guidance from Settings, the names of your question categories and the titles of your latest 300 questions to the Anthropic API (api.anthropic.com), to write new questions. Nothing is sent until you add an API key. When automatic moderation is on (the default once a key is added), the text of each answer and the question it answers are sent to the Anthropic API, together with your moderation guidelines, to decide whether to publish it. Member names and email addresses are not sent. Anthropic's terms: https://www.anthropic.com/legal/commercial-terms and privacy policy: https://www.anthropic.com/legal/privacy
 
+If you turn on Sign in with Google (Settings → Members), a visitor who clicks "Continue with Google" is sent to Google (accounts.google.com) to sign in. Your site then sends Google your client ID and secret and a one-time code (oauth2.googleapis.com) and gets back that person's Google account id, verified email address and name (openidconnect.googleapis.com), to log them in or create their account. Nothing is sent until you add a Google client ID and a visitor clicks the button. Google's terms: https://policies.google.com/terms and privacy policy: https://policies.google.com/privacy
+
 If you connect a FluentCRM site on another domain (Settings → Mailing list), each new member's email address, name, chosen lists and tags are sent to that site's REST API. With FluentCRM on the same site, nothing leaves your site.
 
 If you set a social webhook address (Settings → Social sharing), each new question's text, link, background, category and share image address are sent to that address, which you choose (for example Zapier, Make or n8n). Nothing is sent until you add one.
@@ -91,6 +93,13 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.9.8 =
+* A support box on the Settings and Queue screens, with optional free registration shared with RB Creative Solutions' other plugins. Nothing is sent unless you fill in the form.
+* New sites start with the mailing list boxes unticked, since a ticked box doesn't count as consent in the EU and UK. Sites that saved their settings keep their choice.
+* The readme lists Sign in with Google under External services.
+* Tidier code for the WordPress.org review: database tables are named the way WordPress recommends, and translations are left to WordPress to load. Nothing changes in how it works.
+* Built on WP Foundation 0.1.10.
 
 = 0.9.7 =
 * The Settings page now uses WP Foundation's settings page (0.1.5): the same tabs, single Save button, unsaved-change warnings and password-manager protection, now shared with other plugins.

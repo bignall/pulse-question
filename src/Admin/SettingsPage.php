@@ -312,7 +312,7 @@ final class SettingsPage {
 			__( 'Adds <strong>Continue with Google</strong> to the log-in and sign-up pages and the answer box. In <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Google Cloud → Clients</a>, create a <em>Web application</em> client and add this under <em>Authorized redirect URIs</em>:', 'pulse-question' )
 				. '<br /><code>' . esc_html( GoogleLogin::redirectUri() ) . '</code>'
 		);
-		$f->text( 'google_client_id', __( 'Client ID', 'pulse-question' ), placeholder: __( '…apps.googleusercontent.com', 'pulse-question' ), class: 'large-text', guard: true );
+		$f->text( 'google_client_id', __( 'Client ID', 'pulse-question' ), class: 'large-text', guard: true );
 		if ( GoogleLogin::secretFromConstant() ) {
 			$f->html(
 				__( 'Client secret', 'pulse-question' ),

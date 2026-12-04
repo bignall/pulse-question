@@ -23,7 +23,7 @@ composer dump-autoload --no-dev --classmap-authoritative --quiet
 find vendor -mindepth 1 -maxdepth 1 ! -name autoload.php ! -name composer -exec rm -rf {} +
 # Any composer/* packages also live in vendor/composer/.
 find vendor/composer -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +
-rm -rf composer.json composer.lock tools
+rm -rf tools
 
 # Fail the build if an unprefixed copy of the library slipped in.
 if grep -rq "namespace Bignall\\\\WPFoundation" vendor vendor-prefixed 2>/dev/null; then

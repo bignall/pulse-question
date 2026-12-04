@@ -18,8 +18,6 @@ final class App {
 	public static function boot( Plugin $plugin ): void {
 		self::$plugin = $plugin;
 
-		load_plugin_textdomain( 'pulse-question', false, dirname( $plugin->basename() ) . '/languages' );
-
 		Questions::init();
 		Daily::init();
 		Todo::init();

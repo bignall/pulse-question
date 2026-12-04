@@ -3,7 +3,7 @@
  * Members: answering needs an account, and every new member is offered the mailing list.
  *
  * The sign-up form (wp-login.php?action=register) gets a "send me the question of the day" box
- * and a marketing box, both optional and ticked by default (a setting). Members who signed up before
+ * and a marketing box, both optional and unticked unless a setting ticks them. Members who signed up before
  * (or elsewhere) see the same boxes once, with their first answer. The choice is recorded on the
  * user and passed to MailingList.
  *
@@ -61,7 +61,7 @@ final class Members {
 		do_action( 'pulse_question_member_joined', $user_id, $marketing, $list );
 	}
 
-	/** The two boxes (ticked by default), for the sign-up form and the first answer. */
+	/** The two boxes (unticked unless the setting ticks them), for the sign-up form and the first answer. */
 	public static function fields(): string {
 		$list      = (string) Settings::get( 'list_label' );
 		$marketing = (string) Settings::get( 'marketing_label' );

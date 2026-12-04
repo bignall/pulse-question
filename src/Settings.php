@@ -64,7 +64,7 @@ final class Settings {
 			'marketing_list_ids'    => '',
 			'list_tag_ids'          => '',
 			'list_double_optin'     => 1,
-			'join_prechecked'       => 1,
+			'join_prechecked'       => 0,
 			'list_remote_url'       => '',
 			'list_remote_user'      => '',
 			'list_remote_password'  => '',

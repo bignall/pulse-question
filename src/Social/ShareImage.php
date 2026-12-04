@@ -216,7 +216,7 @@ final class ShareImage {
 				$lh2 = (int) round( 96 * $big );
 				$lw2 = (int) round( $lw * $lh2 / max( 1, $lh ) );
 				imagecopyresampled( $img, $src, $pad - 6, $top - 18, 0, 0, $lw2, $lh2, $lw, $lh );
-				imagedestroy( $src );
+				unset( $src );
 				if ( '' !== $label ) {
 					self::text( $img, (int) round( 26 * $big ), $pad + $lw2 + 16, $top + (int) round( 40 * $big ), $col( $c['label'] ), $font, mb_strtoupper( $label ), 2 );
 				}
@@ -256,7 +256,7 @@ final class ShareImage {
 		}
 
 		$ok = $jpeg ? imagejpeg( $img, $path, 90 ) : imagepng( $img, $path, 6 );
-		imagedestroy( $img );
+		unset( $img );
 		return (bool) $ok;
 	}
 

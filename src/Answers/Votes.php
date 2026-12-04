@@ -62,7 +62,7 @@ final class Votes {
 		} else {
 			// INSERT IGNORE: a double click can't count twice (the table has a unique key).
 			$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$wpdb->prepare( "INSERT IGNORE INTO {$table} (object_type, object_id, user_id, created_at) VALUES (%s, %d, %d, %s)", $type, $id, $user_id, current_time( 'mysql', true ) ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$wpdb->prepare( 'INSERT IGNORE INTO %i (object_type, object_id, user_id, created_at) VALUES (%s, %d, %d, %s)', $table, $type, $id, $user_id, current_time( 'mysql', true ) )
 			);
 			$voted = true;
 		}
@@ -79,7 +79,7 @@ final class Votes {
 		global $wpdb;
 		$table = self::table();
 		return (bool) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare( "SELECT 1 FROM {$table} WHERE object_type = %s AND object_id = %d AND user_id = %d", $type, $id, $user_id ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->prepare( 'SELECT 1 FROM %i WHERE object_type = %s AND object_id = %d AND user_id = %d', $table, $type, $id, $user_id )
 		);
 	}
 
@@ -98,7 +98,7 @@ final class Votes {
 		$table = self::table();
 		$in    = implode( ',', $ids );
 		$rows  = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare( "SELECT object_id FROM {$table} WHERE object_type = %s AND user_id = %d AND object_id IN ({$in})", $type, $user_id ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->prepare( "SELECT object_id FROM %i WHERE object_type = %s AND user_id = %d AND object_id IN ({$in})", $table, $type, $user_id ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		);
 		return array_fill_keys( array_map( 'intval', $rows ), true );
 	}
@@ -111,7 +111,7 @@ final class Votes {
 		global $wpdb;
 		$table = self::table();
 		$count = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE object_type = %s AND object_id = %d", $type, $id ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE object_type = %s AND object_id = %d', $table, $type, $id )
 		);
 		if ( 'question' === $type ) {
 			update_post_meta( $id, self::META, $count );
@@ -126,7 +126,7 @@ final class Votes {
 		global $wpdb;
 		$table = self::table();
 		$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare( "SELECT object_type, object_id FROM {$table} WHERE user_id = %d", $user_id ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->prepare( 'SELECT object_type, object_id FROM %i WHERE user_id = %d', $table, $user_id )
 		);
 		$wpdb->delete( $table, array( 'user_id' => $user_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		foreach ( $rows as $row ) {

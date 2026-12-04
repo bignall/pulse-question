@@ -7,7 +7,7 @@ Visitors sign up on WordPress's own registration page, which gets two extra boxe
 - **Send me the question of the day by email**
 - **Also send me occasional news and offers**
 
-Both are ticked to begin with, and neither is required. Members who signed up some other way see the same boxes once, with their first answer. If they untick both, they aren't asked again. You can change both labels, or leave the second one empty to hide it.
+Both start unticked, and neither is required. **Tick both boxes to begin with** ticks them. Members who signed up some other way see the same boxes once, with their first answer. If they untick both, they aren't asked again. You can change both labels, or leave the second one empty to hide it.
 
 ### Sign in with Google
 
@@ -24,7 +24,7 @@ How members are matched:
 - Accounts that can edit posts (editors and administrators) aren't linked: they keep signing in with their password.
 - New members see the mailing-list boxes with their first answer, as above.
 
-**In the EU and UK, a pre-ticked box doesn't count as consent.** If you have visitors there, turn off **Tick both boxes to begin with**. Double opt-in (below) helps either way.
+**In the EU and UK, a pre-ticked box doesn't count as consent.** That's why the boxes start unticked. If you have visitors there, leave **Tick both boxes to begin with** off. Double opt-in (below) helps either way.
 
 ## Where members go
 

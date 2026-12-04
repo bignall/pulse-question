@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e63df2980b3b837a332753495bb5404b",
+    "content-hash": "40e9822d78807ef6f79a4566c4ea4cd8",
     "packages": [
         {
             "name": "anthropic-ai/sdk",
@@ -73,16 +73,16 @@
         },
         {
             "name": "bignall/wp-foundation",
-            "version": "0.1.5",
+            "version": "0.1.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bignall/wp-foundation.git",
-                "reference": "beb26a8005451b0daefe917f729f1049cf201a70"
+                "reference": "f5100d1af8e855861b9a5f736e5aa16fa38dfd39"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bignall/wp-foundation/zipball/beb26a8005451b0daefe917f729f1049cf201a70",
-                "reference": "beb26a8005451b0daefe917f729f1049cf201a70",
+                "url": "https://api.github.com/repos/bignall/wp-foundation/zipball/f5100d1af8e855861b9a5f736e5aa16fa38dfd39",
+                "reference": "f5100d1af8e855861b9a5f736e5aa16fa38dfd39",
                 "shasum": ""
             },
             "require": {
@@ -128,9 +128,9 @@
             ],
             "support": {
                 "issues": "https://github.com/bignall/wp-foundation/issues",
-                "source": "https://github.com/bignall/wp-foundation/tree/0.1.5"
+                "source": "https://github.com/bignall/wp-foundation/tree/0.1.10"
             },
-            "time": "2026-11-28T04:05:41+00:00"
+            "time": "2026-12-03T03:18:20+00:00"
         },
         {
             "name": "nyholm/psr7",

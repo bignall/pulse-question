@@ -283,7 +283,6 @@ final class Generator {
 				'fields'           => 'ids',
 				'orderby'          => 'date',
 				'order'            => 'DESC',
-				'suppress_filters' => true,
 			)
 		);
 		return array_values( array_filter( array_map( static fn ( $id ) => (string) get_the_title( (int) $id ), $ids ) ) );

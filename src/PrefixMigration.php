@@ -137,13 +137,12 @@ final class PrefixMigration {
 			$votes     = new Answers\VotesTable();
 			$new_table = $votes->tableName();
 			if ( ! in_array( $new_table, $tables, true ) ) {
-				$wpdb->query( "RENAME TABLE {$old_table} TO {$new_table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- table names.
+				$wpdb->query( $wpdb->prepare( 'RENAME TABLE %i TO %i', $old_table, $new_table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- moving the old table.
 			}
 			if ( in_array( $old_table, (array) $wpdb->get_col( 'SHOW TABLES' ), true ) ) {
 				$votes->install();
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names.
-				$wpdb->query( "INSERT IGNORE INTO {$new_table} (object_type, object_id, user_id, created_at) SELECT object_type, object_id, user_id, created_at FROM {$old_table}" );
-				$wpdb->query( "DROP TABLE {$old_table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
+				$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (object_type, object_id, user_id, created_at) SELECT object_type, object_id, user_id, created_at FROM %i', $new_table, $old_table ) );
+				$wpdb->query( $wpdb->prepare( 'DROP TABLE %i', $old_table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange
 			}
 		}
 
