@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.9.10
+Stable tag: 0.9.11
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -93,6 +93,9 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.9.11 =
+* With Ad Network 0.7.0 or later, any post loop can show a random pick of past questions: choose "Past questions (Pulse Question)" under Random pick in a Query Loop block (with the post type set to Questions), or use adn_random = pulse-question/past-questions in an Etch loop. Today's question is left out. The pulse_question_view = random argument keeps working.
 
 = 0.9.10 =
 * New query argument value for Etch and other page builders: pulse_question_view = random. With Ad Network 0.5.1 or later it gives a random pick of past questions, newer ones more likely, using the Content sources settings; without Ad Network it works like "past". Category filters work with it.
