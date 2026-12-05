@@ -126,7 +126,7 @@ final class AdNetworkSources {
 	}
 
 	/**
-	 * @param list<int>            $ids  Picked answers, newest first.
+	 * @param list<int>            $ids  Picked answers, in the order to show.
 	 * @param array<string, mixed> $args Cleaned args.
 	 */
 	public static function renderAnswers( array $ids, array $args ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
@@ -189,7 +189,7 @@ final class AdNetworkSources {
 	}
 
 	/**
-	 * @param list<int>            $ids  Picked questions, most recently asked first.
+	 * @param list<int>            $ids  Picked questions, in the order to show.
 	 * @param array<string, mixed> $args Cleaned args.
 	 */
 	public static function renderQuestions( array $ids, array $args ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed

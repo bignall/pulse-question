@@ -11,8 +11,8 @@
  *
  * "today" finds the question of the day (none before the first one). "past" finds asked questions
  * except today's, last asked first. "random" (with Ad Network 0.5.1+) is a random pick of past
- * questions, newer ones more likely, set under Ads → Settings → Content sources and shown last
- * asked first; without Ad Network it is the same as "past". Anything that passes WP_Query arguments through, such as an
+ * questions, newer ones more likely, set under Ads → Settings → Content sources (which also sets
+ * whether they are shown in random order or last asked first); without Ad Network it is the same as "past". Anything that passes WP_Query arguments through, such as an
  * Etch WP Query loop, can use it.
  *
  * @package PulseQuestion
