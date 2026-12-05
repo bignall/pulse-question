@@ -8,6 +8,10 @@
  * the page came from a cache, so cached pages vary too. Without Ad Network, Render shows the
  * newest as before.
  *
+ * Past questions is a source of posts, so with Ad Network 0.7.0+ any post loop can use it:
+ * adn_random = pulse-question/past-questions in an Etch loop, or "Random pick" in a Query Loop
+ * block (with the post type set to Questions).
+ *
  * @package PulseQuestion
  */
 
@@ -52,6 +56,7 @@ final class AdNetworkSources {
 			array(
 				'label'       => __( 'Recent answers (Pulse Question)', 'pulse-question' ),
 				'description' => __( 'The "Recent answers" list under today\'s question and in [pulse_question_recent_answers].', 'pulse-question' ),
+				'type'        => 'comments',
 				'items'       => array( self::class, 'answerItems' ),
 				'render'      => array( self::class, 'renderAnswers' ),
 				'args'        => array( self::class, 'answerArgs' ),
@@ -65,7 +70,9 @@ final class AdNetworkSources {
 			self::PAST_QUESTIONS,
 			array(
 				'label'       => __( 'Past questions (Pulse Question)', 'pulse-question' ),
-				'description' => __( 'The past question cards in [pulse_question_past] and the Past Questions block. Shown without page links.', 'pulse-question' ),
+				'description' => __( 'The past question cards in [pulse_question_past] and the Past Questions block (shown without page links), and post loops that use this source.', 'pulse-question' ),
+				// Its IDs are posts, so Ad Network 0.7.0+ can use it in any post loop.
+				'type'        => 'posts',
 				'items'       => array( self::class, 'questionItems' ),
 				'render'      => array( self::class, 'renderQuestions' ),
 				'args'        => array( self::class, 'questionArgs' ),
