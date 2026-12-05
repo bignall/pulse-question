@@ -210,7 +210,8 @@ final class Render {
 	}
 
 	/**
-	 * The newest published answers to any question, with the question each answers.
+	 * Recent answers to any question, with the question each answers. With Ad Network active, a
+	 * random pick weighted toward the newest (see AdNetworkSources); otherwise the newest.
 	 *
 	 * @param list<int> $exclude Answers already shown.
 	 */
@@ -219,6 +220,10 @@ final class Render {
 			return '';
 		}
 		self::style();
+		$spot = AdNetworkSources::spot( AdNetworkSources::RECENT_ANSWERS, $count, array( 'exclude' => $exclude ) );
+		if ( null !== $spot ) {
+			return $spot;
+		}
 		$answers = get_comments(
 			array(
 				'post_type'      => Questions::POST_TYPE,
@@ -231,6 +236,15 @@ final class Render {
 				'order'          => 'DESC',
 			)
 		);
+		return self::answerList( $answers );
+	}
+
+	/**
+	 * The "Recent answers" list for answers already chosen, in the order given.
+	 *
+	 * @param list<\WP_Comment> $answers Answers.
+	 */
+	public static function answerList( array $answers ): string {
 		if ( ! $answers ) {
 			return '';
 		}
@@ -263,7 +277,9 @@ final class Render {
 	}
 
 	/**
-	 * Cards of questions asked before today, newest first, with page links.
+	 * Cards of questions asked before today. With Ad Network active, a random pick weighted toward
+	 * the most recently asked (see AdNetworkSources), without pages; otherwise newest first, with
+	 * page links.
 	 *
 	 * @param int $category Only this category (term id), or 0.
 	 */
@@ -272,6 +288,10 @@ final class Render {
 		$per_page = $per_page > 0 ? $per_page : (int) Settings::get( 'per_page' );
 		if ( 0 === $category && is_tax( Questions::TAXONOMY ) ) {
 			$category = (int) get_queried_object_id(); // On a category page, that category.
+		}
+		$spot = AdNetworkSources::spot( AdNetworkSources::PAST_QUESTIONS, $per_page, array( 'category' => $category ) );
+		if ( null !== $spot ) {
+			return $spot;
 		}
 		$page     = $paged ? max( 1, (int) get_query_var( self::PAGE_VAR ) ) : 1;
 		$today    = Daily::stored();
@@ -300,16 +320,7 @@ final class Render {
 			return '<p class="pq-past pq-past--empty">' . esc_html__( 'Past questions will show here.', 'pulse-question' ) . '</p>';
 		}
 
-		$html = '<div class="pq-past"><ul class="pq-cards">';
-		foreach ( $query->posts as $post ) {
-			$day   = (string) get_post_meta( $post->ID, Questions::META_LAST, true );
-			$html .= '<li class="pq-card">';
-			$html .= '<time class="pq-card__day" datetime="' . esc_attr( $day ) . '">' . esc_html( self::dayLabel( $day, false ) ) . '</time>';
-			$html .= '<h3 class="pq-card__question"><a href="' . esc_url( get_permalink( $post ) ) . '">' . esc_html( get_the_title( $post ) ) . '</a></h3>';
-			$html .= '<div class="pq-card__foot">' . self::categories( $post->ID ) . self::cardButton( $post->ID ) . '</div>';
-			$html .= '</li>';
-		}
-		$html .= '</ul>';
+		$html = '<div class="pq-past">' . self::cardList( $query->posts );
 
 		if ( $paged && $query->max_num_pages > 1 ) {
 			$links = paginate_links(
@@ -327,6 +338,24 @@ final class Render {
 		}
 		$html .= '</div>';
 		return $html;
+	}
+
+	/**
+	 * Past question cards for questions already chosen, in the order given.
+	 *
+	 * @param list<\WP_Post> $posts Questions.
+	 */
+	public static function cardList( array $posts ): string {
+		$html = '<ul class="pq-cards">';
+		foreach ( $posts as $post ) {
+			$day   = (string) get_post_meta( $post->ID, Questions::META_LAST, true );
+			$html .= '<li class="pq-card">';
+			$html .= '<time class="pq-card__day" datetime="' . esc_attr( $day ) . '">' . esc_html( self::dayLabel( $day, false ) ) . '</time>';
+			$html .= '<h3 class="pq-card__question"><a href="' . esc_url( get_permalink( $post ) ) . '">' . esc_html( get_the_title( $post ) ) . '</a></h3>';
+			$html .= '<div class="pq-card__foot">' . self::categories( $post->ID ) . self::cardButton( $post->ID ) . '</div>';
+			$html .= '</li>';
+		}
+		return $html . '</ul>';
 	}
 
 	/** The answers button on a past question's card: "12 answers", or "Answer" when there are none yet. */
