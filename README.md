@@ -106,6 +106,11 @@ many to pick from and how strongly to favour new ones are set under **Ads → Se
 sources**. Past question cards have no page links then. Without Ad Network, both lists show the
 newest as before.
 
+**Etch and other loops:** in a WP Query loop, use `pulse_question_view` = `random` instead of
+`past` to get the same random, recency-weighted pick of past questions (Ad Network 0.5.1+;
+otherwise it works like `past`). `posts_per_page` sets how many, and a category in the loop's
+query is respected.
+
 ## For developers
 
 `do_action( 'pulse_question_new_day', $question_id, $day, $reused )` fires when a new question of the day is chosen.

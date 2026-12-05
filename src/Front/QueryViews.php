@@ -4,12 +4,15 @@
  *
  *     new WP_Query( [ 'post_type' => 'pulse_question', 'pulse_question_view' => 'today' ] );   // today's question
  *     new WP_Query( [ 'post_type' => 'pulse_question', 'pulse_question_view' => 'past', 'posts_per_page' => 12 ] );
+ *     new WP_Query( [ 'post_type' => 'pulse_question', 'pulse_question_view' => 'random', 'posts_per_page' => 12 ] );
  *
  * Before 0.6.0 these were post type pq_question, taxonomy pq_category and pq_view. Queries
  * that still use those names (an Etch loop set up earlier, say) keep working.
  *
  * "today" finds the question of the day (none before the first one). "past" finds asked questions
- * except today's, last asked first. Anything that passes WP_Query arguments through, such as an
+ * except today's, last asked first. "random" (with Ad Network 0.5.1+) is a random pick of past
+ * questions, newer ones more likely, set under Ads → Settings → Content sources and shown last
+ * asked first; without Ad Network it is the same as "past". Anything that passes WP_Query arguments through, such as an
  * Etch WP Query loop, can use it.
  *
  * @package PulseQuestion
@@ -21,6 +24,7 @@ namespace PulseQuestion\Front;
 
 use PulseQuestion\Daily;
 use PulseQuestion\Questions;
+use PulseQuestion\Settings;
 
 final class QueryViews {
 
@@ -77,7 +81,10 @@ final class QueryViews {
 			$query->set( 'posts_per_page', 1 );
 			return;
 		}
-		if ( 'past' === $view ) {
+		if ( 'random' === $view && self::random( $query ) ) {
+			return;
+		}
+		if ( 'past' === $view || 'random' === $view ) {
 			$today = Daily::stored();
 			if ( null !== $today ) {
 				$query->set( 'post__not_in', array_merge( (array) $query->get( 'post__not_in' ), array( $today['id'] ) ) );
@@ -90,5 +97,51 @@ final class QueryViews {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Narrow a "random" query to questions picked by Ad Network's past-questions source.
+	 *
+	 * @return bool False when Ad Network can't pick (the query then works like "past").
+	 */
+	private static function random( \WP_Query $query ): bool {
+		if ( ! function_exists( 'adn_source_pick' ) ) {
+			return false;
+		}
+		$count = (int) $query->get( 'posts_per_page' );
+		$count = $count > 0 ? $count : (int) Settings::get( 'per_page' );
+		$ids   = adn_source_pick( AdNetworkSources::PAST_QUESTIONS, $count, array( 'category' => self::category( $query ) ) );
+		$ids   = array_values( array_filter( array_map( 'intval', (array) $ids ) ) );
+		if ( ! $ids ) {
+			return false;
+		}
+		$query->set( 'post__in', $ids );
+		$query->set( 'orderby', 'post__in' );
+		$query->set( 'posts_per_page', count( $ids ) );
+		$query->set( 'paged', 1 );
+		return true;
+	}
+
+	/**
+	 * The category a query asks for, as a term ID (0 for none): by the taxonomy's query var (a
+	 * slug, as WordPress reads it) or by a tax_query clause on it (IDs or slugs; the first term).
+	 */
+	private static function category( \WP_Query $query ): int {
+		$slug = $query->get( Questions::TAXONOMY );
+		$slug = is_array( $slug ) ? (string) reset( $slug ) : (string) $slug;
+		if ( '' !== trim( $slug ) ) {
+			$term = get_term_by( 'slug', sanitize_title( strtok( $slug, ',+' ) ), Questions::TAXONOMY );
+			return $term instanceof \WP_Term ? (int) $term->term_id : 0;
+		}
+		foreach ( (array) $query->get( 'tax_query' ) as $clause ) {
+			if ( ! is_array( $clause ) || Questions::TAXONOMY !== ( $clause['taxonomy'] ?? '' ) || empty( $clause['terms'] ) ) {
+				continue;
+			}
+			$first = ( (array) $clause['terms'] )[0];
+			$field = (string) ( $clause['field'] ?? 'term_id' );
+			$term  = in_array( $field, array( 'term_id', 'id' ), true ) ? get_term( (int) $first, Questions::TAXONOMY ) : get_term_by( 'slug' === $field ? 'slug' : 'name', (string) $first, Questions::TAXONOMY );
+			return $term instanceof \WP_Term ? (int) $term->term_id : 0;
+		}
+		return 0;
 	}
 }
