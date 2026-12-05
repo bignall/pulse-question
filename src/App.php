@@ -34,6 +34,7 @@ final class App {
 		Branding::init();
 		Front\AnswersView::init();
 		Front\Render::init();
+		Front\AdNetworkSources::init();
 		Front\Shortcodes::init();
 		Front\Blocks::init();
 		Front\Templates::init();

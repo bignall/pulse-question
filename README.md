@@ -99,6 +99,13 @@ Filters: `pulse_question_share_image`, `pulse_question_share_image_colors`, `pul
 [pulse_question_past category="ethics"]   one category (slug or id)
 ```
 
+**With Ad Network (0.5.0+):** the recent answers and past question cards are Ad Network
+content sources. Each page view shows a random pick from the newest answers and questions,
+weighted toward newer ones, and pages served from a cache get a fresh pick in the browser. How
+many to pick from and how strongly to favour new ones are set under **Ads → Settings → Content
+sources**. Past question cards have no page links then. Without Ad Network, both lists show the
+newest as before.
+
 ## For developers
 
 `do_action( 'pulse_question_new_day', $question_id, $day, $reused )` fires when a new question of the day is chosen.
