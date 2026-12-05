@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.9.9
+Stable tag: 0.9.10
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -93,6 +93,9 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.9.10 =
+* New query argument value for Etch and other page builders: pulse_question_view = random. With Ad Network 0.5.1 or later it gives a random pick of past questions, newer ones more likely, using the Content sources settings; without Ad Network it works like "past". Category filters work with it.
 
 = 0.9.9 =
 * With Ad Network 0.5.0 or later active, "Recent answers" and the past question cards show a random pick on each page view instead of always the newest, with newer ones more likely. Set how many to pick from and how strongly to favour new ones under Ads → Settings → Content sources. Cached pages vary too.
