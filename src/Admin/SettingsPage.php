@@ -303,10 +303,12 @@ final class SettingsPage {
 				if ( ! get_option( 'users_can_register' ) ) {
 					echo '<p style="color:#b32d2e">' . wp_kses_post( __( 'Visitors can\'t sign up yet. Turn on <strong>Anyone can register</strong> (as Subscriber) under Settings → General.', 'pulse-question' ) ) . '</p>';
 				} else {
-					echo '<p>' . esc_html__( 'Visitors sign up on the WordPress sign-up page, which gets the boxes for joining the mailing list (set them under Mailing list). Both are optional. Members who signed up earlier see them once, with their first answer.', 'pulse-question' ) . '</p>';
+					echo '<p>' . esc_html__( 'Visitors sign up on the WordPress sign-up page, or by answering with their email (below). Both show the boxes for joining the mailing list (set them under Mailing list), which are optional. Members who signed up earlier see them once, with their first answer.', 'pulse-question' ) . '</p>';
 				}
 			}
 		);
+		$f->checkbox( 'guest_answers', __( 'Answer with email', 'pulse-question' ), __( 'Visitors can answer and reply with just their email address', 'pulse-question' ), esc_html__( 'No sign-up first: a new address gets an account and a welcome email with a log-in link, and its answer is moderated as usual. An address that already has an account must click an emailed link before its answer is posted. Needs Anyone can register. The mailing list boxes show with the form, unticked unless set to be ticked; with double opt-in on, the emailed link counts as the confirmation.', 'pulse-question' ) );
+		$f->checkbox( 'email_login', __( 'Log-in links', 'pulse-question' ), __( 'Members can log in with a link sent by email', 'pulse-question' ), esc_html__( 'Adds "Email me a log-in link instead" to the log-in page. Each link works once, for 20 minutes. Accounts that can edit posts keep using their password.', 'pulse-question' ) );
 		$f->heading(
 			__( 'Sign in with Google', 'pulse-question' ),
 			__( 'Adds <strong>Continue with Google</strong> to the log-in and sign-up pages and the answer box. In <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Google Cloud → Clients</a>, create a <em>Web application</em> client and add this under <em>Authorized redirect URIs</em>:', 'pulse-question' )

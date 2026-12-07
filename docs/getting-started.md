@@ -17,7 +17,7 @@ Each step is ticked as soon as it's done. For steps the plugin can't see (for ex
 1. **Add your first questions.** In **Questions → Queue**, type them one per line. See [Questions](questions.md).
 2. **Show today's question on your site.** Use **Create a page with today's question and past questions** at the bottom of Settings, and tick *make it the home page* if the site is all about the question. Or add the *Question of the day* and *Past questions* blocks anywhere. See [Branding and design](branding-and-design.md) for page builders.
 3. **Add a Claude API key** (optional). With it, Claude writes questions and checks every answer. Without it, you write the questions and every answer waits for you.
-4. **Let visitors join.** Answering needs an account. In **Settings → General**, turn on *Anyone can register* and set *New User Default Role* to *Subscriber*.
+4. **Let visitors join.** Answering makes an account (visitors can answer with just their email). In **Settings → General**, turn on *Anyone can register* and set *New User Default Role* to *Subscriber*.
 5. **Connect your mailing list** (optional). Use FluentCRM on this site or another. See [Members and mailing list](members-and-mailing-list.md).
 6. **Turn on the daily email.** See [Daily email](daily-email.md).
 7. **Choose your logo and colours** (optional). See [Branding and design](branding-and-design.md).

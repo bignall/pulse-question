@@ -6,7 +6,7 @@
 
 Answers are WordPress comments on questions. That means Akismet (if active), the **Comments** screen, replies and your usual moderation tools all work.
 
-- **Members only.** Visitors need to be logged in to answer, reply, vote or report. Guests can read answers and see *Log in to answer* and *Join* buttons. *Join* appears when registration is open.
+- **From members, or anyone with an email address.** Logged-out visitors can answer and reply by typing their email address: a new address gets an account, and an address that already has one must click an emailed link first (see [Members](members-and-mailing-list.md#answering-with-just-an-email)). Voting and reporting need a log-in. With *Answer with email* off, guests see *Log in to answer* and *Join* buttons instead.
 - **On the home page.** today's question has its own answer box (or *Continue with Google*, *Log in* and *Join* buttons for guests), so visitors can answer without leaving the page. Below it are the three most-liked answers so far, or yesterday's top answers until today has some, then the five newest answers to any question. Each links to the full answer. Set the numbers (0 for none) and turn the box off under Settings → Answers. The block and the `[pulse_question]` shortcode can override them.
 - **Past question cards.** Each has an answers button: *12 answers*, or *Answer* when there are none yet.
 - **Votes.** Members can mark a question as a *Good question* and like answers (not their own). Answers sort by *Top* or *Newest*.

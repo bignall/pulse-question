@@ -3,7 +3,8 @@
  * Answers are WordPress comments on questions, so moderation, spam checks (Akismet, if active),
  * replies and the Comments screen all work as usual. On top of that:
  *
- * - Only members can answer (logged in), and only on questions that have been asked.
+ * - Answers come from members, only on questions that have been asked. Logged-out visitors can
+ *   answer with just their email address (Guests), which makes them a member.
  * - A member who hasn't been offered the mailing list yet sees the boxes with their first answer.
  * - Answers have a length limit, and no email goes to you for each answer.
  * - Members can report an answer; after enough reports it's hidden until you look at it.
@@ -15,6 +16,7 @@ declare(strict_types=1);
 
 namespace PulseQuestion\Answers;
 
+use PulseQuestion\Members\Guests;
 use PulseQuestion\Members\Members;
 use PulseQuestion\Questions;
 use PulseQuestion\Settings;
@@ -64,7 +66,7 @@ final class Answers {
 	}
 
 	/**
-	 * Before an answer is saved: member, mailing list choice, length.
+	 * Before an answer is saved: length, then member (or guest's address) and mailing list choice.
 	 *
 	 * @param array<string, mixed> $data Comment data.
 	 * @return array<string, mixed>
@@ -75,7 +77,7 @@ final class Answers {
 			return $data;
 		}
 		$user_id = get_current_user_id();
-		if ( $user_id <= 0 ) {
+		if ( $user_id <= 0 && ! Guests::enabled() ) {
 			wp_die(
 				esc_html__( 'Log in to answer. It only takes a minute to join.', 'pulse-question' ),
 				esc_html__( 'Log in to answer', 'pulse-question' ),
@@ -84,9 +86,6 @@ final class Answers {
 					'back_link' => true,
 				)
 			);
-		}
-		if ( ! Members::wasAsked( $user_id ) ) {
-			Members::fromForm( $user_id );
 		}
 		$max  = (int) Settings::get( 'answer_max_length' );
 		$text = (string) ( $data['comment_content'] ?? '' );
@@ -100,6 +99,12 @@ final class Answers {
 					'back_link' => true,
 				)
 			);
+		}
+		if ( $user_id <= 0 ) {
+			return Guests::check( $data );
+		}
+		if ( ! Members::wasAsked( $user_id ) ) {
+			Members::fromForm( $user_id );
 		}
 		return $data;
 	}

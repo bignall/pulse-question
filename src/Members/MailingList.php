@@ -5,7 +5,8 @@
  * another service).
  *
  * New contacts are added as "pending" by default, so FluentCRM sends its double opt-in email and
- * only confirmed addresses get mail. A subscription that can't be sent (the other site is down)
+ * only confirmed addresses get mail. Members who proved their address with one of our emailed
+ * links (EmailLink) are added as "subscribed": that link was the confirmation. A subscription that can't be sent (the other site is down)
  * is retried on the hourly check.
  *
  * @package PulseQuestion
@@ -55,7 +56,7 @@ final class MailingList {
 			'email'         => $user ? $user->user_email : '',
 			'first_name'    => $user ? (string) $user->first_name : '',
 			'last_name'     => $user ? (string) $user->last_name : '',
-			'status'        => Settings::get( 'list_double_optin' ) ? 'pending' : 'subscribed',
+			'status'        => self::status( $user_id ),
 			'lists'         => $lists,
 			'tags'          => self::ids( 'list_tag_ids' ),
 			// For a "Signup site" contact field (slug signup_site), so one FluentCRM shared by
@@ -63,6 +64,14 @@ final class MailingList {
 			// FluentCRM ignores it if there's no such field.
 			'custom_values' => array( 'signup_site' => self::siteName() ),
 		);
+	}
+
+	/**
+	 * Pending (FluentCRM sends its confirmation email) while double opt-in is on, unless the
+	 * member already proved their address with one of our emailed links.
+	 */
+	public static function status( int $user_id ): string {
+		return Settings::get( 'list_double_optin' ) && ! Members::emailConfirmed( $user_id ) ? 'pending' : 'subscribed';
 	}
 
 	/** The site name sent with each contact, for FluentCRM's "Signup site" field. */

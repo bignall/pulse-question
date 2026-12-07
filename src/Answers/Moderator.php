@@ -64,6 +64,9 @@ final class Moderator {
 		if ( in_array( $approved, array( 'spam', 'trash' ), true ) ) {
 			return $approved; // Already caught (Akismet, disallowed words).
 		}
+		if ( \PulseQuestion\Members\Guests::holding() ) {
+			return $approved; // Waits for its emailed link; checked when confirmed (moderate()).
+		}
 		$mode = self::mode();
 		if ( 'wordpress' === $mode ) { // phpcs:ignore WordPress.WP.CapitalPDangit -- a setting value.
 			return $approved;
@@ -90,6 +93,37 @@ final class Moderator {
 		if ( 'error' === $result['decision'] ) {
 			wp_schedule_single_event( time() + 10 * MINUTE_IN_SECONDS, self::RETRY_HOOK, array( $comment_id, 1 ) );
 		}
+	}
+
+	/**
+	 * Moderate an answer that's already saved (a guest's answer, once its emailed link is used),
+	 * the same way as a new one, and set its status.
+	 *
+	 * @return int|string 1, 0, 'spam' or 'trash'.
+	 */
+	public static function moderate( \WP_Comment $comment ): int|string {
+		$id   = (int) $comment->comment_ID;
+		$mode = self::mode();
+		if ( 'wordpress' === $mode ) { // phpcs:ignore WordPress.WP.CapitalPDangit -- a setting value.
+			$status = check_comment( $comment->comment_author, $comment->comment_author_email, $comment->comment_author_url, $comment->comment_content, $comment->comment_author_IP, $comment->comment_agent, $comment->comment_type ) ? 1 : 0;
+		} elseif ( 'hold' === $mode ) {
+			$status = 0;
+		} else {
+			$result = self::classify( $comment->comment_content, (string) get_the_title( (int) $comment->comment_post_ID ) );
+			update_comment_meta( $id, self::META, $result + array( 'tries' => 1 ) );
+			if ( 'error' === $result['decision'] ) {
+				wp_schedule_single_event( time() + 10 * MINUTE_IN_SECONDS, self::RETRY_HOOK, array( $id, 1 ) );
+			}
+			$status = self::status( $result );
+		}
+		$set = match ( $status ) {
+			1       => 'approve',
+			'spam'  => 'spam',
+			'trash' => 'trash',
+			default => 'hold',
+		};
+		wp_set_comment_status( $id, $set );
+		return $status;
 	}
 
 	/** Check a held answer again after a failed check. */

@@ -1,7 +1,8 @@
 <?php
 /**
- * The answers section under a question: a vote for the question, the answer form (or log in /
- * join links), and the answers with their replies, sorted by votes or newest first.
+ * The answers section under a question: a vote for the question, the answer form (with an email
+ * field for logged-out visitors, or log in / join links if they can't answer with their email),
+ * and the answers with their replies, sorted by votes or newest first.
  *
  * Answers post to wp-comments-post.php like any comment, so Akismet and other comment plugins
  * work. Replies are one level deep: a reply to a reply joins the same answer.
@@ -16,6 +17,7 @@ namespace PulseQuestion\Front;
 use PulseQuestion\Answers\Answers;
 use PulseQuestion\Answers\Votes;
 use PulseQuestion\App;
+use PulseQuestion\Members\Guests;
 use PulseQuestion\Members\Members;
 use PulseQuestion\Settings;
 
@@ -41,7 +43,13 @@ final class AnswersView {
 			return $location;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WordPress's comment form; only picks where to go back to.
-		$box = ! empty( $_POST['pulse_question_box'] ) && ! empty( $_POST['redirect_to'] ) ? wp_validate_redirect( esc_url_raw( wp_unslash( (string) $_POST['redirect_to'] ) ), '' ) : '';
+		$box   = ! empty( $_POST['pulse_question_box'] ) && ! empty( $_POST['redirect_to'] ) ? wp_validate_redirect( esc_url_raw( wp_unslash( (string) $_POST['redirect_to'] ) ), '' ) : '';
+		$guest = Guests::outcome();
+		if ( null !== $guest ) {
+			// A visitor who answered with their email: say what happens next (see form()).
+			$base = '' !== $box ? $box : (string) get_permalink( (int) $comment->comment_post_ID );
+			return add_query_arg( 'pulse_question_guest', $guest, remove_query_arg( array( 'pulse_question_posted', 'pulse_question_held', 'pulse_question_guest' ), $base ) ) . ( '' !== $box ? '#pq-answer-box' : '#pq-answers' );
+		}
 		if ( '' !== $box ) {
 			$key = '1' === $comment->comment_approved ? 'pulse_question_posted' : 'pulse_question_held';
 			return add_query_arg( $key, $comment->comment_ID, remove_query_arg( array( 'pulse_question_posted', 'pulse_question_held' ), $box ) ) . '#pq-answer-box';
@@ -114,7 +122,8 @@ final class AnswersView {
 	}
 
 	/**
-	 * The answer form, or log in / join links for guests.
+	 * The answer form (with the email field for logged-out visitors), or log in / join links when
+	 * visitors can't answer with their email.
 	 *
 	 * @param string $box Set for the answer box under today's question: the page to come back to.
 	 */
@@ -122,8 +131,9 @@ final class AnswersView {
 		if ( ! comments_open( $post_id ) ) {
 			return '';
 		}
-		$back = '' !== $box ? $box . '#pq-answer-box' : get_permalink( $post_id ) . '#pq-answers';
-		if ( $user <= 0 ) {
+		$back  = '' !== $box ? $box . '#pq-answer-box' : get_permalink( $post_id ) . '#pq-answers';
+		$guest = $user <= 0 && Guests::enabled();
+		if ( $user <= 0 && ! $guest ) {
 			$join   = get_option( 'users_can_register' )
 				? ' <a class="pq-button" href="' . esc_url( add_query_arg( 'redirect_to', rawurlencode( (string) $back ), wp_registration_url() ) ) . '">' . esc_html__( 'Join with email', 'pulse-question' ) . '</a>'
 				: '';
@@ -133,7 +143,10 @@ final class AnswersView {
 		}
 
 		$out = '';
-		if ( $held ) {
+		if ( $guest ) {
+			$out .= self::guestNote();
+		}
+		if ( $held && $user > 0 ) {
 			$comment = get_comment( $held );
 			if ( $comment instanceof \WP_Comment && (int) $comment->user_id === $user && '0' === $comment->comment_approved ) {
 				$out .= '<p class="pq-answers__note">' . esc_html__( 'Thanks! Your answer is waiting for a quick review before it appears.', 'pulse-question' ) . '</p>';
@@ -142,6 +155,9 @@ final class AnswersView {
 		$max  = (int) Settings::get( 'answer_max_length' );
 		$id   = '' !== $box ? 'pq-answer-box-text' : 'pq-answer-text';
 		$out .= '<form class="pq-answer-form" method="post" action="' . esc_url( site_url( '/wp-comments-post.php' ) ) . '">';
+		if ( $guest ) {
+			$out .= '<p class="pq-answer-form__member">' . esc_html__( 'Already a member?', 'pulse-question' ) . ' <a href="' . esc_url( wp_login_url( (string) $back ) ) . '">' . esc_html__( 'Log in', 'pulse-question' ) . '</a></p>';
+		}
 		$out .= '<label class="pq-answer-form__label" for="' . $id . '">' . esc_html__( 'Your answer', 'pulse-question' ) . '</label>';
 		if ( '' === $box ) {
 			$out .= '<p class="pq-answer-form__replying" hidden><span></span> <button type="button" class="pq-link" data-pq-cancel-reply>' . esc_html__( 'Cancel', 'pulse-question' ) . '</button></p>';
@@ -152,7 +168,9 @@ final class AnswersView {
 		if ( '' !== $box ) {
 			$out .= '<input type="hidden" name="pulse_question_box" value="1" /><input type="hidden" name="redirect_to" value="' . esc_url( $box ) . '" />';
 		}
-		if ( ! Members::wasAsked( $user ) ) {
+		if ( $guest ) {
+			$out .= Guests::fields( '' !== $box ? '-box' : '' );
+		} elseif ( ! Members::wasAsked( $user ) ) {
 			$out .= Members::fields();
 		}
 		ob_start();
@@ -163,6 +181,18 @@ final class AnswersView {
 		$out .= '<span class="pq-answer-form__hint">' . esc_html__( 'Answers are checked before they appear. Be kind; keep it clean.', 'pulse-question' ) . '</span></p>';
 		$out .= '</form>';
 		return $out;
+	}
+
+	/** After a visitor answered with their email: what happens next. */
+	private static function guestNote(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		$what = isset( $_GET['pulse_question_guest'] ) ? sanitize_key( (string) $_GET['pulse_question_guest'] ) : '';
+		$notes = array(
+			'posted'  => __( 'Thanks, your answer is up! We\'ve emailed you a link to log in next time.', 'pulse-question' ),
+			'held'    => __( 'Thanks! Your answer is waiting for a quick review before it appears. We\'ve emailed you a link to log in next time.', 'pulse-question' ),
+			'confirm' => __( 'Almost there: we\'ve emailed you a link. Click it to post your answer.', 'pulse-question' ),
+		);
+		return isset( $notes[ $what ] ) ? '<p class="pq-answers__note">' . esc_html( $notes[ $what ] ) . '</p>' : '';
 	}
 
 	private static function list( int $post_id, int $user, string $sort, int $page ): string {
@@ -313,7 +343,7 @@ final class AnswersView {
 			$html .= (int) $c->user_id === $user && $user > 0
 				? '<span class="pq-vote pq-vote--own">' . self::heart() . '<span class="pq-vote__count">' . esc_html( number_format_i18n( Votes::count( 'answer', $id ) ) ) . '</span></span>'
 				: self::voteButton( 'answer', $id, $user, '', isset( $voted[ $id ] ) );
-			if ( $user > 0 && comments_open( (int) $c->comment_post_ID ) ) {
+			if ( ( $user > 0 || Guests::enabled() ) && comments_open( (int) $c->comment_post_ID ) ) {
 				$parent = $is_reply ? (int) $c->comment_parent : $id;
 				$html  .= '<button type="button" class="pq-link" data-pq-reply="' . esc_attr( (string) $parent ) . '" data-pq-name="' . esc_attr( $name ) . '">' . esc_html__( 'Reply', 'pulse-question' ) . '</button>';
 			}
