@@ -28,6 +28,7 @@
 | `pulse_question_share_image_font` | Path to a TTF or OTF font |
 | `pulse_question_share_links` | Share links: `key => [ label, url ]` |
 | `pulse_question_social_payload` | The data sent to the social webhook |
+| `pulse_question_signup_site` | The site name sent to FluentCRM as the `signup_site` custom value (default: the site title) |
 | `pulse_question_seo_plugin` | Name of an SEO plugin writing share tags (the plugin then skips its own) |
 | `pulse_question_setup_steps` | The setup checklist |
 | `pulse_question_block_templates` | `false` turns off the block-theme templates |

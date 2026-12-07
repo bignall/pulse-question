@@ -52,13 +52,23 @@ final class MailingList {
 			$lists = array_values( array_unique( array_merge( $lists, self::ids( 'marketing_list_ids' ) ) ) );
 		}
 		return array(
-			'email'      => $user ? $user->user_email : '',
-			'first_name' => $user ? (string) $user->first_name : '',
-			'last_name'  => $user ? (string) $user->last_name : '',
-			'status'     => Settings::get( 'list_double_optin' ) ? 'pending' : 'subscribed',
-			'lists'      => $lists,
-			'tags'       => self::ids( 'list_tag_ids' ),
+			'email'         => $user ? $user->user_email : '',
+			'first_name'    => $user ? (string) $user->first_name : '',
+			'last_name'     => $user ? (string) $user->last_name : '',
+			'status'        => Settings::get( 'list_double_optin' ) ? 'pending' : 'subscribed',
+			'lists'         => $lists,
+			'tags'          => self::ids( 'list_tag_ids' ),
+			// For a "Signup site" contact field (slug signup_site), so one FluentCRM shared by
+			// several sites can say which one in its emails: {{contact.custom.signup_site}}.
+			// FluentCRM ignores it if there's no such field.
+			'custom_values' => array( 'signup_site' => self::siteName() ),
 		);
+	}
+
+	/** The site name sent with each contact, for FluentCRM's "Signup site" field. */
+	public static function siteName(): string {
+		$name = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES );
+		return trim( (string) apply_filters( 'pulse_question_signup_site', $name ) );
 	}
 
 	public static function subscribe( int $user_id, bool $marketing, bool $list = true ): bool {
