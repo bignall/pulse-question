@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.9.12
+Stable tag: 0.10.0
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -93,6 +93,11 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.10.0 =
+* Visitors can answer and reply with just their email address, without signing up first. A new address gets an account and a welcome email with a confirm-and-log-in link and a set-a-password link. An address that already has an account confirms by email before its answer goes to moderation. The mailing-list boxes show in the form too. Turn it off with Answer with email in Settings → Members (it also needs Anyone can register).
+* Members can log in with an emailed link from the login page (Log-in links in Settings → Members). Links work once and expire; staff accounts are never logged in by a link.
+* When logged in, the answer form has no email or name fields.
 
 = 0.9.12 =
 * Contacts sent to FluentCRM now include a signup_site value (the site title, or set it with the pulse_question_signup_site filter). If your FluentCRM has a "Signup site" contact field (slug signup_site), its emails can say which site someone joined from with {{contact.custom.signup_site}}. Without that field, FluentCRM ignores it.
