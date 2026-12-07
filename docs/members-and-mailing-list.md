@@ -2,12 +2,27 @@
 
 ## Joining
 
-Visitors sign up on WordPress's own registration page, which gets two extra boxes:
+Visitors sign up on WordPress's own registration page, or just by answering with their email (below). Both show two extra boxes:
 
 - **Send me the question of the day by email**
 - **Also send me occasional news and offers**
 
 Both start unticked, and neither is required. **Tick both boxes to begin with** ticks them. Members who signed up some other way see the same boxes once, with their first answer. If they untick both, they aren't asked again. You can change both labels, or leave the second one empty to hide it.
+
+### Answering with just an email
+
+Visitors don't have to sign up before answering. Logged out, the answer form asks for their email address (never shown), an optional name to show, and the same two mailing-list boxes. Logged-in members don't see these fields. Turn it off under **Settings → Members → Answer with email**. It needs **Anyone can register**.
+
+- **A new address:** a member is made for it and the answer is moderated as usual. The visitor isn't logged in (anyone could type any address). We email them a link that logs them in, valid once for 7 days, and a link to set a password if they want one.
+- **An address that already has an account:** the answer stays out of sight until the owner clicks the link we email them, valid once for 3 days. The link logs them in and sends the answer to moderation. Unconfirmed answers are deleted after 7 days. This way nobody can post as a member just by knowing their address.
+- **Mailing list:** while **Double opt-in** is on, a new address's choices wait until they click our link. That link proves the address, so they're added to FluentCRM as subscribed and FluentCRM's own confirmation email isn't sent as well. With double opt-in off, the choices apply at once, as for members who join.
+- **Limits:** spam caught by Akismet or disallowed words makes no account and sends no email. Each connection can make 3 new accounts an hour (10 a day). Each address gets at most 5 emails a day, and each connection can cause at most 10 an hour. A hidden field catches simple bots.
+
+Opening a link shows a button, and only pressing it uses the link, so email scanners that open links don't use them up. Accounts that can edit posts are never logged in by a link.
+
+### Log-in links
+
+With **Settings → Members → Log-in links** on, the log-in page offers *Email me a log-in link instead*. The member types their address and gets a link that logs them in. It works once, for 20 minutes. The page says the same thing whether or not the address has an account. Editors and administrators keep using their password.
 
 ### Sign in with Google
 

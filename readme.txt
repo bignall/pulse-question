@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.9.12
+Stable tag: 0.10.0
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -22,7 +22,7 @@ Pulse Question asks your visitors one thought-provoking question each day. Membe
 * Your logo and colours on share images, in the email and on the site. It inherits your theme's fonts and follows Automatic.css; restyle with the --pq-accent, --pq-card-bg, --pq-border and --pq-radius CSS properties, or turn the plugin's styles off and use Etch or another builder (pulse_question_view query argument).
 * A setup checklist walks new sites through everything.
 * Questions written by Claude (optional, with your own Anthropic API key): on demand or to keep the queue topped up, waiting for your approval unless you choose otherwise.
-* Answers from logged-in members, with votes, replies and reports. Members can join with their Google account. Today's question has its own answer box, with the top answers so far and recent answers under it. New members are offered your mailing list (FluentCRM). The boxes start unticked; a setting can tick them.
+* Answers from members, or from anyone who types their email address (an account is made for them; a member's address must confirm by email first), with votes, replies and reports. Members can log in with an emailed link. Members can join with their Google account. Today's question has its own answer box, with the top answers so far and recent answers under it. New members are offered your mailing list (FluentCRM). The boxes start unticked; a setting can tick them.
 * Automatic moderation: Claude checks each answer against your guidelines and publishes it, holds it for you, or keeps it off the site.
 * Daily email: each new question, with yesterday's top answers, sent as a FluentCRM campaign (on this site or another) or by a simple built-in sender with unsubscribe links.
 * Social sharing: a share image for each question, share tags for links, share buttons, and automatic posts through a webhook (Zapier, Make, n8n and others).
@@ -93,6 +93,11 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.10.0 =
+* Visitors can answer and reply with just their email address, without signing up first. A new address gets an account and a welcome email with a confirm-and-log-in link and a set-a-password link. An address that already has an account confirms by email before its answer goes to moderation. The mailing-list boxes show in the form too. Turn it off with Answer with email in Settings → Members (it also needs Anyone can register).
+* Members can log in with an emailed link from the login page (Log-in links in Settings → Members). Links work once and expire; staff accounts are never logged in by a link.
+* When logged in, the answer form has no email or name fields.
 
 = 0.9.12 =
 * Contacts sent to FluentCRM now include a signup_site value (the site title, or set it with the pulse_question_signup_site filter). If your FluentCRM has a "Signup site" contact field (slug signup_site), its emails can say which site someone joined from with {{contact.custom.signup_site}}. Without that field, FluentCRM ignores it.

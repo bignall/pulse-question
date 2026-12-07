@@ -27,6 +27,8 @@ final class App {
 		Answers\Actions::init();
 		Members\Members::init();
 		Members\GoogleLogin::init();
+		Members\Guests::init();
+		Members\EmailLink::init();
 		Members\MailingList::init();
 		Email\DailyEmail::init();
 		Social\Webhook::init();

@@ -1,6 +1,7 @@
 <?php
 /**
- * Members: answering needs an account, and every new member is offered the mailing list.
+ * Members: answers come from accounts (made for visitors who answer with just their email, see
+ * Guests), and every new member is offered the mailing list.
  *
  * The sign-up form (wp-login.php?action=register) gets a "send me the question of the day" box
  * and a marketing box, both optional and unticked unless a setting ticks them. Members who signed up before
@@ -22,6 +23,10 @@ final class Members {
 	public const META_MARKETING = '_pulse_question_marketing';
 	/** When the member was offered the boxes, whatever they chose. */
 	public const META_ASKED = '_pulse_question_join_asked';
+	/** When the member proved their address by using an emailed link (EmailLink). */
+	public const META_CONFIRMED = '_pulse_question_email_confirmed';
+	/** Choices waiting for the member to prove their address: list, marketing or both. */
+	public const META_DEFERRED = '_pulse_question_join_deferred';
 
 	public static function init(): void {
 		add_action( 'register_form', array( self::class, 'signupFields' ) );
@@ -61,6 +66,44 @@ final class Members {
 		do_action( 'pulse_question_member_joined', $user_id, $marketing, $list );
 	}
 
+	/** Whether the member proved their address with an emailed link. */
+	public static function emailConfirmed( int $user_id ): bool {
+		return $user_id > 0 && '' !== (string) get_user_meta( $user_id, self::META_CONFIRMED, true );
+	}
+
+	/**
+	 * Record the member's choice now, but subscribe them only once they've proved their address
+	 * (confirmEmail()). For visitors who answered with an email nobody has confirmed yet, while
+	 * double opt-in is on: the link we email them counts as the confirmation.
+	 */
+	public static function defer( int $user_id, bool $marketing, bool $list ): void {
+		if ( $user_id <= 0 ) {
+			return;
+		}
+		if ( ! $list && ! $marketing ) {
+			self::join( $user_id, false, false );
+			return;
+		}
+		update_user_meta( $user_id, self::META_ASKED, current_time( 'mysql', true ) );
+		update_user_meta( $user_id, self::META_MARKETING, $marketing ? 1 : 0 );
+		update_user_meta( $user_id, self::META_DEFERRED, $list ? ( $marketing ? 'both' : 'list' ) : 'marketing' );
+	}
+
+	/** The member used an emailed link: their address is theirs. Deferred choices go through. */
+	public static function confirmEmail( int $user_id ): void {
+		if ( $user_id <= 0 ) {
+			return;
+		}
+		if ( ! self::emailConfirmed( $user_id ) ) {
+			update_user_meta( $user_id, self::META_CONFIRMED, current_time( 'mysql', true ) );
+		}
+		$deferred = (string) get_user_meta( $user_id, self::META_DEFERRED, true );
+		if ( '' !== $deferred ) {
+			delete_user_meta( $user_id, self::META_DEFERRED );
+			self::join( $user_id, 'list' !== $deferred, 'marketing' !== $deferred );
+		}
+	}
+
 	/** The two boxes (unticked unless the setting ticks them), for the sign-up form and the first answer. */
 	public static function fields(): string {
 		$list      = (string) Settings::get( 'list_label' );
@@ -88,6 +131,9 @@ final class Members {
 	}
 
 	public static function signedUp( int $user_id ): void {
+		if ( Guests::creating() ) {
+			return; // Guests applies the boxes itself (they may wait for the emailed link).
+		}
 		self::fromForm( $user_id );
 	}
 }
