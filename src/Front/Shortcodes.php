@@ -9,6 +9,10 @@
  * [pulse_question_recent_answers count="5"] the newest answers to any question
  * [pulse_question_answers_button id="12"]   a question's answers button, as on the cards (for page builders)
  * [pulse_question_share id="12"]           a question's share links (today's without an id)
+ * [pulse_question_image id="12"]           a question's featured image, or nothing without one (for page builders)
+ * [pulse_question_image size="medium_large" class="pq-card__image" loading="lazy"]
+ * [pulse_question_short id="12"]           a question's short text, with "Read more" when its page has more
+ * [pulse_question_short format="text"]     the short text alone, as plain text (inside a builder's own <p>)
  * [pulse_question_past]                     cards of past questions, with page links
  * [pulse_question_past count="6" paged="0"] the six latest, no page links
  * [pulse_question_past category="ethics"]   one category (slug or id)
@@ -41,6 +45,8 @@ final class Shortcodes {
 				return $id > 0 && Questions::POST_TYPE === get_post_type( $id ) ? Render::shareLinks( $id ) : '';
 			}
 		);
+		add_shortcode( 'pulse_question_image', array( self::class, 'image' ) );
+		add_shortcode( 'pulse_question_short', array( self::class, 'short' ) );
 		add_shortcode(
 			'pulse_question_answers_button',
 			static function ( $atts = array() ): string {
@@ -65,6 +71,78 @@ final class Shortcodes {
 		);
 		$num = static fn ( string $v ): int => '' === $v ? -1 : max( 0, (int) $v );
 		return Render::today( '0' !== $atts['background'], $num( $atts['answers'] ), $num( $atts['recent'] ), $num( $atts['box'] ) > 0 ? 1 : $num( $atts['box'] ) );
+	}
+
+	/**
+	 * A question's featured image in a figure, or '' without one.
+	 *
+	 * @param array<string, string>|string $atts id (the current question, else today's), size, class, loading (lazy or eager).
+	 */
+	public static function image( array|string $atts = array() ): string {
+		$atts = shortcode_atts(
+			array(
+				'id'      => '0',
+				'size'    => 'large',
+				'class'   => 'pq-image',
+				'loading' => 'lazy',
+			),
+			(array) $atts,
+			'pulse_question_image'
+		);
+		$id = self::questionId( (string) $atts['id'] );
+		if ( ! $id ) {
+			return '';
+		}
+		Render::style();
+		$classes = implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', (string) $atts['class'] ) ?: array() ) ) );
+		return Render::image( $id, sanitize_key( (string) $atts['size'] ) ?: 'large', '' !== $classes ? $classes : 'pq-image', 'eager' === $atts['loading'] );
+	}
+
+	/**
+	 * A question's short text (see Questions::short()).
+	 *
+	 * @param array<string, string>|string $atts id (the current question, else today's); format "html" (default: the text with a "Read more" link when there's more) or "text" (plain text alone); more="0" leaves the link out.
+	 */
+	public static function short( array|string $atts = array() ): string {
+		$atts = shortcode_atts(
+			array(
+				'id'     => '0',
+				'format' => 'html',
+				'more'   => '1',
+			),
+			(array) $atts,
+			'pulse_question_short'
+		);
+		$id   = self::questionId( (string) $atts['id'] );
+		$post = $id ? get_post( $id ) : null;
+		if ( ! $post instanceof \WP_Post ) {
+			return '';
+		}
+		$short = Questions::short( $post );
+		if ( 'text' === $atts['format'] ) {
+			return esc_html( $short['text'] );
+		}
+		Render::style();
+		$html = $short['html'];
+		if ( $short['more'] && '0' !== $atts['more'] ) {
+			$html .= '<p class="pq-read-more"><a href="' . esc_url( (string) get_permalink( $post ) ) . '">' . esc_html__( 'Read more', 'pulse-question' ) . ' &rarr;</a></p>';
+		}
+		return $html;
+	}
+
+	/**
+	 * The question an attribute names: its id; else the one being shown (in a loop or on its page); else today's.
+	 */
+	private static function questionId( string $value ): int {
+		$id = (int) $value;
+		if ( $id <= 0 && Questions::POST_TYPE === get_post_type() ) {
+			$id = (int) get_the_ID();
+		}
+		if ( $id <= 0 ) {
+			$today = \PulseQuestion\Daily::current();
+			$id    = null !== $today ? (int) $today['id'] : 0;
+		}
+		return $id > 0 && Questions::POST_TYPE === get_post_type( $id ) && 'publish' === get_post_status( $id ) ? $id : 0;
 	}
 
 	/** @param array<string, string>|string $atts Attributes. */
