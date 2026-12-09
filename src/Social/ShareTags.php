@@ -3,8 +3,8 @@
  * Share tags (Open Graph and X/Twitter cards) on each question's page, so a shared link shows
  * the question, its background and the share image.
  *
- * With Yoast SEO or Rank Math active, they write the tags; the plugin only gives them the share
- * image. Other SEO plugins that write their own tags are left alone.
+ * With Yoast SEO, Rank Math or EtchwpKits SEO active, they write the tags; the plugin only gives
+ * them the share image. Other SEO plugins that write their own tags are left alone.
  *
  * @package PulseQuestion
  */
@@ -26,6 +26,8 @@ final class ShareTags {
 		// Rank Math.
 		add_filter( 'rank_math/opengraph/facebook/image', array( self::class, 'imageUrl' ) );
 		add_filter( 'rank_math/opengraph/twitter/image', array( self::class, 'imageUrl' ) );
+		// EtchwpKits SEO.
+		add_filter( 'ewkc_seo_head_tags', array( self::class, 'etchwpkitsTags' ) );
 		add_action( 'before_delete_post', array( self::class, 'forget' ) );
 	}
 
@@ -44,8 +46,19 @@ final class ShareTags {
 				return $name;
 			}
 		}
+		if ( self::etchwpkitsWritesTags() ) {
+			return 'EtchwpKits SEO';
+		}
 		/** @param string $name Name of an SEO plugin writing share tags, or '' for none. */
 		return (string) apply_filters( 'pulse_question_seo_plugin', '' );
+	}
+
+	/** Whether EtchwpKits SEO is on and writing share tags. */
+	private static function etchwpkitsWritesTags(): bool {
+		if ( ! class_exists( 'EWKC_Seo' ) || false === has_action( 'wp_head', array( 'EWKC_Seo', 'print_tags' ) ) ) {
+			return false;
+		}
+		return ! method_exists( 'EWKC_Seo', 'part_on' ) || (bool) \EWKC_Seo::part_on( 'social' );
 	}
 
 	private static function questionId(): int {
@@ -114,6 +127,57 @@ final class ShareTags {
 			}
 		}
 		return $url;
+	}
+
+	/**
+	 * EtchwpKits SEO: on question pages, share the question's image (its featured image, or the
+	 * generated one) instead of the site image.
+	 *
+	 * @param mixed $tags Tags as [ 'name'|'property', key, value ].
+	 * @return mixed
+	 */
+	public static function etchwpkitsTags( $tags ) {
+		$id = self::questionId();
+		if ( ! $id || ! is_array( $tags ) ) {
+			return $tags;
+		}
+		$image = ShareImage::forQuestion( $id );
+		if ( ! $image ) {
+			return $tags;
+		}
+		return self::withImage( $tags, $image, \PulseQuestion\Text::plain( get_the_title( $id ) ) );
+	}
+
+	/**
+	 * Replace the image tags in a list of share tags with one image, and use the large card.
+	 *
+	 * @param array<int, mixed>                              $tags  Tags as [ 'name'|'property', key, value ].
+	 * @param array{url: string, width: int, height: int} $image Image (url, width, height).
+	 * @param string                                         $alt   Alt text.
+	 * @return array<int, mixed>
+	 */
+	public static function withImage( array $tags, array $image, string $alt ): array {
+		$drop = array( 'og:image', 'og:image:url', 'og:image:secure_url', 'og:image:width', 'og:image:height', 'og:image:alt', 'og:image:type', 'twitter:image', 'twitter:image:alt' );
+		$out  = array();
+		foreach ( $tags as $tag ) {
+			$key = is_array( $tag ) && isset( $tag[1] ) && is_string( $tag[1] ) ? $tag[1] : '';
+			if ( in_array( $key, $drop, true ) ) {
+				continue;
+			}
+			if ( 'twitter:card' === $key ) {
+				$tag[2] = 'summary_large_image';
+			}
+			$out[] = $tag;
+		}
+		$out[] = array( 'property', 'og:image', (string) $image['url'] );
+		if ( (int) $image['width'] > 0 && (int) $image['height'] > 0 ) {
+			$out[] = array( 'property', 'og:image:width', (string) $image['width'] );
+			$out[] = array( 'property', 'og:image:height', (string) $image['height'] );
+		}
+		$out[] = array( 'property', 'og:image:alt', $alt );
+		$out[] = array( 'name', 'twitter:image', (string) $image['url'] );
+		$out[] = array( 'name', 'twitter:image:alt', $alt );
+		return $out;
 	}
 
 	public static function forget( int $post_id ): void {
