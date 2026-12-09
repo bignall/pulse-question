@@ -275,7 +275,7 @@ final class OutreachSettings {
 					<p class="description">
 						<?php
 						/* translators: %s: SEO plugin name. */
-						echo esc_html( sprintf( __( '%s is writing the share tags, so the plugin only gives it the share image (Yoast SEO and Rank Math).', 'pulse-question' ), $seo ) );
+						echo esc_html( sprintf( __( '%s is writing the share tags, so the plugin only gives it the share image (Yoast SEO, Rank Math and EtchwpKits SEO).', 'pulse-question' ), $seo ) );
 						?>
 					</p>
 				<?php endif; ?>
