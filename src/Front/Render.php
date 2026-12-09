@@ -96,10 +96,15 @@ final class Render {
 		$post  = get_post( $today['id'] );
 		$label = (string) Settings::get( 'label' );
 		$html  = '<section class="pq-today" aria-labelledby="pq-today-' . (int) $post->ID . '">';
+		$html .= self::image( (int) $post->ID, 'large', 'pq-today__image', true );
 		$html .= '<p class="pq-today__label">' . ( '' !== $label ? '<span>' . esc_html( $label ) . '</span> ' : '' ) . '<time datetime="' . esc_attr( $today['day'] ) . '">' . esc_html( self::dayLabel( $today['day'] ) ) . '</time></p>';
 		$html .= '<h2 class="pq-today__question" id="pq-today-' . (int) $post->ID . '"><a href="' . esc_url( get_permalink( $post ) ) . '">' . esc_html( get_the_title( $post ) ) . '</a></h2>';
-		if ( $show_background && '' !== trim( $post->post_content ) ) {
-			$html .= '<div class="pq-today__background">' . wp_kses_post( wpautop( $post->post_content ) ) . '</div>';
+		$short = Questions::short( $post );
+		if ( $show_background && '' !== $short['html'] ) {
+			$html .= '<div class="pq-today__background">' . $short['html'] . '</div>';
+		}
+		if ( $short['more'] ) {
+			$html .= '<p class="pq-read-more"><a href="' . esc_url( get_permalink( $post ) ) . '">' . esc_html__( 'Read more', 'pulse-question' ) . ' &rarr;</a></p>';
 		}
 		$html .= self::categories( $post->ID );
 		$html .= \PulseQuestion\Social\ShareButtons::render( (int) $post->ID );
@@ -349,9 +354,14 @@ final class Render {
 		$html = '<ul class="pq-cards">';
 		foreach ( $posts as $post ) {
 			$day   = (string) get_post_meta( $post->ID, Questions::META_LAST, true );
-			$html .= '<li class="pq-card">';
+			$short = Questions::short( $post );
+			$html .= '<li class="pq-card' . ( has_post_thumbnail( $post ) ? ' pq-card--image' : '' ) . '">';
+			$html .= self::image( (int) $post->ID, 'medium_large', 'pq-card__image' );
 			$html .= '<time class="pq-card__day" datetime="' . esc_attr( $day ) . '">' . esc_html( self::dayLabel( $day, false ) ) . '</time>';
 			$html .= '<h3 class="pq-card__question"><a href="' . esc_url( get_permalink( $post ) ) . '">' . esc_html( get_the_title( $post ) ) . '</a></h3>';
+			if ( '' !== $short['text'] ) {
+				$html .= '<p class="pq-card__text">' . esc_html( $short['text'] ) . '</p>';
+			}
 			$html .= '<div class="pq-card__foot">' . self::categories( $post->ID ) . self::cardButton( $post->ID ) . '</div>';
 			$html .= '</li>';
 		}
@@ -367,6 +377,23 @@ final class Render {
 		/* translators: %s: number of answers. */
 		$label = $n ? sprintf( _n( '%s answer', '%s answers', $n, 'pulse-question' ), number_format_i18n( $n ) ) : __( 'Answer', 'pulse-question' );
 		return '<a class="pq-card__answers" href="' . esc_url( get_permalink( $id ) . '#pq-answers' ) . '">' . self::bubble() . '<span>' . esc_html( $label ) . '</span></a>';
+	}
+
+	/**
+	 * A question's featured image, or '' without one.
+	 *
+	 * @param bool $first Near the top of the page: load it straight away.
+	 */
+	public static function image( int $id, string $size, string $css_class, bool $first = false ): string {
+		if ( ! has_post_thumbnail( $id ) ) {
+			return '';
+		}
+		$attrs = $first ? array(
+			'loading'       => 'eager',
+			'fetchpriority' => 'high',
+		) : array( 'loading' => 'lazy' );
+		$img   = get_the_post_thumbnail( $id, $size, $attrs );
+		return '' !== $img ? '<figure class="' . esc_attr( $css_class ) . '">' . $img . '</figure>' : '';
 	}
 
 	private static function bubble(): string {

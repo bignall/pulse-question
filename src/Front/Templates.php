@@ -40,8 +40,8 @@ final class Templates {
 			self::NAMESPACE . '//single-' . Questions::POST_TYPE,
 			array(
 				'title'       => __( 'Question', 'pulse-question' ),
-				'description' => __( 'A question\'s own page: the question, its background and when it was asked.', 'pulse-question' ),
-				'content'     => self::wrap( '<!-- wp:post-title {"level":1} /-->' . "\n\n" . '<!-- wp:post-content {"layout":{"type":"constrained"}} /-->' ),
+				'description' => __( 'A question\'s own page: the question, its image, its text and when it was asked.', 'pulse-question' ),
+				'content'     => self::wrap( '<!-- wp:post-title {"level":1} /-->' . "\n\n" . '<!-- wp:post-featured-image {"className":"pq-single__image"} /-->' . "\n\n" . '<!-- wp:post-content {"layout":{"type":"constrained"}} /-->' ),
 				'post_types'  => array( Questions::POST_TYPE ),
 			)
 		);

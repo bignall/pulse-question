@@ -92,7 +92,7 @@ final class Webhook {
 		$url    = (string) get_permalink( $post );
 		$image  = ShareImage::forQuestion( $post_id );
 		$insta  = ShareImage::forInstagram( $post_id );
-		$bg     = trim( wp_strip_all_tags( (string) $post->post_content ) );
+		$bg     = Questions::short( $post )['text'];
 		$terms  = get_the_terms( $post_id, Questions::TAXONOMY );
 		$tags   = self::hashtags();
 		$data   = array(

@@ -72,7 +72,7 @@ final class ShareTags {
 		}
 		$post  = get_post( $id );
 		$title = \PulseQuestion\Text::plain( get_the_title( $post ) );
-		$desc  = trim( wp_strip_all_tags( (string) $post->post_content ) );
+		$desc  = Questions::short( $post )['text'];
 		if ( '' === $desc ) {
 			$desc = sprintf(
 				/* translators: 1: label such as "Question of the day", 2: site name. */
