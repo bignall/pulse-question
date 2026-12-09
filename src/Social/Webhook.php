@@ -104,7 +104,7 @@ final class Webhook {
 			'url'          => $url,
 			'text'         => self::text( $title, $url, $bg, $tags ),
 			'hashtags'     => $tags,
-			'category'     => is_array( $terms ) && $terms ? $terms[0]->name : '',
+			'category'     => is_array( $terms ) && $terms ? \PulseQuestion\Text::plain( $terms[0]->name ) : '',
 			'image_url'    => $image['url'] ?? '',
 			'image_width'  => $image['width'] ?? 0,
 			'image_height' => $image['height'] ?? 0,
