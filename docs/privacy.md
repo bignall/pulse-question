@@ -12,6 +12,7 @@ Nothing leaves your site until you set up the feature that sends it.
 | Daily email via FluentCRM | Your FluentCRM site | The email's subject and content, and which lists to send to |
 | Sign in with Google | Google | Members who choose it are sent to Google to sign in. Google sends back their name, email address and Google account id. |
 | Social webhook | The address you enter | Each new question's text, link, background, category and share image address |
+| Sharing with other sites | Sites you made a key for, when they ask | The latest asked questions: text, short version, featured image address, categories and number of answers. Not the answers or who wrote them. |
 
 Anthropic's [commercial terms](https://www.anthropic.com/legal/commercial-terms) and [privacy policy](https://www.anthropic.com/legal/privacy) apply to what's sent to Claude. Share links on question pages are plain links: nothing is loaded from Facebook, X, LinkedIn, Pinterest or Bluesky until a visitor clicks one.
 

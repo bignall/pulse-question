@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "40e9822d78807ef6f79a4566c4ea4cd8",
+    "content-hash": "538c043b882fd8e8be35896de73d9185",
     "packages": [
         {
             "name": "anthropic-ai/sdk",
@@ -73,16 +73,16 @@
         },
         {
             "name": "bignall/wp-foundation",
-            "version": "0.1.10",
+            "version": "0.1.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bignall/wp-foundation.git",
-                "reference": "f5100d1af8e855861b9a5f736e5aa16fa38dfd39"
+                "reference": "a0076bdf129ffcced8df33a774af91fb9b13758d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bignall/wp-foundation/zipball/f5100d1af8e855861b9a5f736e5aa16fa38dfd39",
-                "reference": "f5100d1af8e855861b9a5f736e5aa16fa38dfd39",
+                "url": "https://api.github.com/repos/bignall/wp-foundation/zipball/a0076bdf129ffcced8df33a774af91fb9b13758d",
+                "reference": "a0076bdf129ffcced8df33a774af91fb9b13758d",
                 "shasum": ""
             },
             "require": {
@@ -128,9 +128,66 @@
             ],
             "support": {
                 "issues": "https://github.com/bignall/wp-foundation/issues",
-                "source": "https://github.com/bignall/wp-foundation/tree/0.1.10"
+                "source": "https://github.com/bignall/wp-foundation/tree/0.1.11"
             },
-            "time": "2026-12-03T03:18:20+00:00"
+            "time": "2026-12-06T02:31:56+00:00"
+        },
+        {
+            "name": "bignall/wp-site-sync",
+            "version": "v0.1.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bignall/wp-site-sync.git",
+                "reference": "c2321bf7550d16fdd592e3753150e367f70d868b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bignall/wp-site-sync/zipball/c2321bf7550d16fdd592e3753150e367f70d868b",
+                "reference": "c2321bf7550d16fdd592e3753150e367f70d868b",
+                "shasum": ""
+            },
+            "require": {
+                "bignall/wp-foundation": "^0.1.11",
+                "php": ">=8.1"
+            },
+            "require-dev": {
+                "brain/monkey": "^2.6",
+                "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^9.6",
+                "szepeviktor/phpstan-wordpress": "^2.0",
+                "wp-coding-standards/wpcs": "^3.1"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Bignall\\WPSiteSync\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Bignall",
+                    "email": "rosina@arbe.co"
+                }
+            ],
+            "description": "Share content between WordPress sites: per-site keys, a keyed REST feed, and connected sites kept up to date on a schedule.",
+            "keywords": [
+                "feed",
+                "plugin",
+                "sharing",
+                "sync",
+                "wordpress"
+            ],
+            "support": {
+                "issues": "https://github.com/bignall/wp-site-sync/issues",
+                "source": "https://github.com/bignall/wp-site-sync/tree/v0.1.1"
+            },
+            "time": "2026-12-09T18:38:31+00:00"
         },
         {
             "name": "nyholm/psr7",

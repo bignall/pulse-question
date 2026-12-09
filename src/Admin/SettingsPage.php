@@ -17,6 +17,8 @@ use PulseQuestion\Questions;
 use PulseQuestion\Settings;
 use PulseQuestion\Vendor\Bignall\WPFoundation\Plugin;
 use PulseQuestion\Vendor\Bignall\WPFoundation\Settings\Fields;
+use PulseQuestion\Sharing\Share;
+use PulseQuestion\Vendor\Bignall\WPSiteSync\Admin\Screen;
 use PulseQuestion\Vendor\Bignall\WPFoundation\Settings\SettingsPage as Page;
 
 final class SettingsPage {
@@ -28,6 +30,40 @@ final class SettingsPage {
 		add_action( 'admin_post_pulse_question_make_page', array( self::class, 'makePage' ) );
 		add_action( 'admin_post_pulse_question_test_list', array( self::class, 'testList' ) );
 		OutreachSettings::init();
+		self::screen()->init();
+	}
+
+	/** The sharing keys' section, forms and handlers (this site only shares; it connects to none). */
+	public static function screen(): Screen {
+		static $screen = null;
+		return $screen ??= new Screen(
+			null,
+			Share::keys(),
+			static fn ( string $tab ): string => admin_url( 'edit.php?post_type=' . Questions::POST_TYPE . '&page=' . self::SLUG ) . ( '' !== $tab ? '#' . $tab : '' ),
+			keysTab: 'pq-sharing',
+			text: array(
+				'key_placeholder' => __( 'e.g. tipworld.org', 'pulse-question' ),
+				'key_hint'        => __( 'On the other site, in the Pulse Question companion plugin, add this site\'s address and this key.', 'pulse-question' ),
+				'revoke_confirm'  => __( 'Revoke this key? The site using it will no longer get this site\'s questions, though it keeps the ones it already has until it next syncs.', 'pulse-question' ),
+			)
+		);
+	}
+
+	/** Sharing: what other sites get, and the keys they use. */
+	public static function sharingRows( Fields $f ): void {
+		$f->heading(
+			__( 'Share questions with other sites', 'pulse-question' ),
+			__( 'Another site you run can show this site\'s latest questions (or tips): it asks for them about once a day and keeps a copy. It gets the latest asked questions (30 by default) with their text, short version, image, categories and number of answers, never questions waiting in the queue or the answers themselves.', 'pulse-question' )
+		);
+		$url = Share::channel()->feedUrl();
+		$f->html(
+			__( 'Feed address', 'pulse-question' ),
+			static function () use ( $url ): void {
+				echo '<code>' . esc_html( $url ) . '</code>';
+				echo '<p class="description">' . esc_html__( 'The other site only needs this site\'s address and a key; it finds the feed itself.', 'pulse-question' ) . '</p>';
+			}
+		);
+		self::screen()->keys( $f );
 	}
 
 	/**
@@ -47,7 +83,13 @@ final class SettingsPage {
 			->tab( 'pq-email', __( 'Daily email', 'pulse-question' ), static fn ( Fields $f ) => OutreachSettings::emailRows( $f->settings(), $flag ) )
 			->tab( 'pq-social', __( 'Social', 'pulse-question' ), static fn ( Fields $f ) => OutreachSettings::socialRows( $f->settings(), $flag ), __( 'Social sharing', 'pulse-question' ) )
 			->tab( 'pq-brand', __( 'Branding', 'pulse-question' ), array( self::class, 'brandRows' ) )
-			->after( array( self::class, 'makePageForm' ) );
+			->tab( 'pq-sharing', __( 'Sharing', 'pulse-question' ), array( self::class, 'sharingRows' ) )
+			->after(
+				static function (): void {
+					self::makePageForm();
+					self::screen()->forms();
+				}
+			);
 	}
 
 	/** A checkbox for a setting, inside a row printed by hand. */
@@ -58,6 +100,7 @@ final class SettingsPage {
 
 	/** Above the tabs: results of the buttons, the setup checklist and "Page created". */
 	public static function notices(): void {
+		self::screen()->before();
 		OutreachSettings::notice();
 		Setup::render();
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.

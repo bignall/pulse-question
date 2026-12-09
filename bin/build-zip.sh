@@ -29,6 +29,9 @@ rm -rf tools
 if grep -rq "namespace Bignall\\\\WPFoundation" vendor vendor-prefixed 2>/dev/null; then
 	echo "Unprefixed WP Foundation found in build" >&2; exit 1
 fi
+if grep -rq "namespace Bignall\\\\WPSiteSync" vendor vendor-prefixed 2>/dev/null; then
+	echo "Unprefixed WP Site Sync found in build" >&2; exit 1
+fi
 
 rm -f "$OUT/$SLUG-$VERSION.zip"
 (cd "$WORK" && zip -qr "$OUT/$SLUG-$VERSION.zip" "$SLUG")

@@ -7,6 +7,7 @@
 		"php": ">=8.1",
 		"anthropic-ai/sdk": "^1.10",
 		"bignall/wp-foundation": "^0.1.10",
+		"bignall/wp-site-sync": "^0.1.1",
 		"nyholm/psr7": "^1.8"
 	},
 	"require-dev": {
@@ -26,6 +27,7 @@
 			"classmap_prefix": "PulseQuestion_Vendor_",
 			"packages": [
 				"bignall/wp-foundation",
+				"bignall/wp-site-sync",
 				"anthropic-ai/sdk",
 				"nyholm/psr7"
 			],
