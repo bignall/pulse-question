@@ -36,6 +36,25 @@ final class Questions {
 	public static function init(): void {
 		add_action( 'init', array( self::class, 'register' ), 5 );
 		add_filter( 'wp_insert_post_data', array( self::class, 'guardStatus' ), 10, 2 );
+		if ( ! is_admin() ) {
+			add_filter( 'get_' . self::TAXONOMY, array( self::class, 'plainTermName' ) );
+		}
+	}
+
+	/**
+	 * On the front end, a category's name as plain text: WordPress saves "Work & Money" as
+	 * "Work &amp; Money", and page builders that escape it again (Etch's {cat.name}) showed
+	 * "Work &amp;amp; Money". Escaping it once, as WordPress's own functions do, still gives the
+	 * same HTML.
+	 *
+	 * @param mixed $term The category.
+	 * @return mixed
+	 */
+	public static function plainTermName( $term ) {
+		if ( $term instanceof \WP_Term ) {
+			$term->name = Text::plain( $term->name );
+		}
+		return $term;
 	}
 
 	public static function register(): void {
