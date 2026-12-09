@@ -10,7 +10,7 @@
 - **Waiting for approval** lists questions that need a yes or no (Claude's, by default). You can *Approve*, *Edit* or *Reject* each one, or *Approve all*.
 - **Drag** queued questions to reorder them. Each shows the day it will be asked.
 - **Ask the next one now** replaces today's question straight away.
-- **Add Question with details** opens the full editor, for a background note, a category or a featured image.
+- **Add Question with details** opens the full editor, for longer text, a short version, a category or a featured image.
 
 ## How a question moves along
 
@@ -18,9 +18,15 @@ Draft → waiting for approval → approved (in the queue) → asked.
 
 A question only appears on the site once it has been asked. Every approved question is asked once, in queue order. When the queue is empty, the question asked longest ago is asked again, and never the same one two days in a row. So the site always has a question, and you get a To-do Hub task to add more.
 
-## Background and categories
+## Text, short version and image
 
-The editor's content becomes the question's **background**. It's a line or two shown under the question, in the daily email, and as the share description.
+- **Text:** the editor's content. A line or two of background, or a whole tip. It's shown in full on the question's own page.
+- **Short version** (optional): shown where space is short: on cards, on the home page, in the daily email, as the share description and in social posts, with a **Read more** link to the full text. Without one, the text itself is used when it's about 40 words or fewer, or else its first sentences.
+- **Featured image** (optional): shown on the question's page, on cards, on the home page and in the daily email, and used as the share image on Facebook, X and in link previews. Without one, shares use the generated image. Instagram always uses the generated image.
+
+Existing questions with a line or two of background look the same as before.
+
+## Categories
 
 **Categories** (**Questions → Categories**) group past questions. Visitors can browse them, and the past-questions block can show a single category.
 

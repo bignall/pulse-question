@@ -93,7 +93,7 @@ final class Questions {
 				'show_in_rest'    => false,
 				'menu_icon'       => 'dashicons-format-chat',
 				'menu_position'   => 22,
-				'supports'        => array( 'title', 'editor', 'excerpt', 'revisions' ),
+				'supports'        => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions' ),
 				'taxonomies'      => array( self::TAXONOMY ),
 				'map_meta_cap'    => true,
 				'capability_type' => 'pulse_question',
@@ -127,6 +127,9 @@ final class Questions {
 				'label_count'               => _n_noop( 'Approved <span class="count">(%s)</span>', 'Approved <span class="count">(%s)</span>', 'pulse-question' ),
 			)
 		);
+
+		// Featured images, even with a theme that doesn't turn them on (it keeps its own choice for other types).
+		add_theme_support( 'post-thumbnails', array( self::POST_TYPE ) );
 	}
 
 	/**
@@ -346,6 +349,30 @@ final class Questions {
 		$days = array_map( 'strval', (array) get_post_meta( $id, self::META_ASKED ) );
 		rsort( $days );
 		return array_values( array_unique( $days ) );
+	}
+
+	/**
+	 * A question's short version, for cards, the home page, emails and shares (see Text::short()).
+	 *
+	 * html is the text with its formatting kept when the text is short enough to show whole, or
+	 * the short version in a paragraph. more says whether its page has more to read.
+	 *
+	 * @return array{text: string, html: string, more: bool}
+	 */
+	public static function short( \WP_Post $post ): array {
+		$short = \PulseQuestion\Text::short( (string) $post->post_excerpt, (string) $post->post_content );
+		if ( '' === $short['text'] ) {
+			$html = '';
+		} elseif ( $short['whole'] ) {
+			$html = wp_kses_post( wpautop( (string) $post->post_content ) );
+		} else {
+			$html = '<p>' . esc_html( $short['text'] ) . '</p>';
+		}
+		return array(
+			'text' => $short['text'],
+			'html' => $html,
+			'more' => $short['more'],
+		);
 	}
 
 	private static function nextOrder(): int {

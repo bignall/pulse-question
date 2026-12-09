@@ -247,7 +247,8 @@ final class DailyEmail {
 			)
 		);
 		$subject  = '' !== trim( $subject ) ? trim( $subject ) : $title;
-		$plain_bg = trim( wp_strip_all_tags( (string) $post->post_content ) );
+		$short    = Questions::short( $post );
+		$plain_bg = $short['text'];
 		$preheader = '' !== $plain_bg ? wp_html_excerpt( $plain_bg, 140, '…' ) : sprintf(
 			/* translators: %s: site name. */
 			__( 'Today\'s question from %s', 'pulse-question' ),
@@ -266,9 +267,14 @@ final class DailyEmail {
 		}
 		$body .= '<p style="margin:0 0 8px;font-family:' . esc_attr( $font ) . ';font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:' . esc_attr( $muted ) . ';">'
 			. esc_html( trim( $label . ( '' !== $label && '' !== $date ? ' · ' : '' ) . $date ) ) . '</p>';
+		$body .= self::image( $post_id, $url, $title );
 		$body .= '<h1 style="margin:0 0 16px;font-family:' . esc_attr( $font ) . ';font-size:28px;line-height:1.25;font-weight:700;color:' . esc_attr( $text ) . ';"><a href="' . esc_url( $url ) . '" style="color:' . esc_attr( $text ) . ';text-decoration:none;">' . esc_html( $title ) . '</a></h1>';
 		if ( '' !== $plain_bg ) {
-			$body .= '<div style="margin:0 0 24px;font-family:' . esc_attr( $font ) . ';font-size:16px;line-height:1.6;color:' . esc_attr( $text ) . ';">' . wp_kses_post( wpautop( (string) $post->post_content ) ) . '</div>';
+			$body .= '<div style="margin:0 0 24px;font-family:' . esc_attr( $font ) . ';font-size:16px;line-height:1.6;color:' . esc_attr( $text ) . ';">' . $short['html'];
+			if ( $short['more'] ) {
+				$body .= '<p style="margin:8px 0 0;"><a href="' . esc_url( $url ) . '" style="color:' . esc_attr( $accent ) . ';font-weight:600;">' . esc_html__( 'Read more', 'pulse-question' ) . ' &rarr;</a></p>';
+			}
+			$body .= '</div>';
 		}
 		$body .= '<p style="margin:0 0 28px;"><a href="' . esc_url( $url . '#pq-answers' ) . '" style="display:inline-block;padding:14px 28px;border-radius:999px;background:' . esc_attr( $accent ) . ';color:#ffffff;font-family:' . esc_attr( $font ) . ';font-size:17px;font-weight:600;text-decoration:none;">'
 			. esc_html( (string) Settings::get( 'email_button' ) ) . '</a></p>';
@@ -294,6 +300,17 @@ final class DailyEmail {
 	}
 
 	/** Yesterday's question with its top answers, if it had any. */
+	/** The question's featured image, linking to it, or '' without one. Sized for the email's 536px-wide column. */
+	private static function image( int $post_id, string $url, string $title ): string {
+		$id  = (int) get_post_thumbnail_id( $post_id );
+		$src = $id ? wp_get_attachment_image_src( $id, 'large' ) : false;
+		if ( ! $src ) {
+			return '';
+		}
+		$alt = trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) );
+		return '<p style="margin:0 0 20px;"><a href="' . esc_url( $url ) . '"><img src="' . esc_url( (string) $src[0] ) . '" width="536" alt="' . esc_attr( '' !== $alt ? $alt : $title ) . '" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:12px;"></a></p>';
+	}
+
 	private static function yesterday( int $today_id, string $day, string $font, string $text, string $muted, string $accent ): string {
 		$count = (int) Settings::get( 'email_top_answers' );
 		if ( $count <= 0 || ! Settings::get( 'answers_open' ) ) {

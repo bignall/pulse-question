@@ -24,6 +24,7 @@ final class QuestionEditor {
 		add_filter( 'manage_' . Questions::POST_TYPE . '_posts_columns', array( self::class, 'columns' ) );
 		add_action( 'manage_' . Questions::POST_TYPE . '_posts_custom_column', array( self::class, 'column' ), 10, 2 );
 		add_filter( 'views_edit-' . Questions::POST_TYPE, array( self::class, 'views' ) );
+		add_filter( 'admin_post_thumbnail_html', array( self::class, 'imageNote' ), 10, 2 );
 	}
 
 	public static function titlePlaceholder( string $text, \WP_Post $post ): string {
@@ -32,7 +33,7 @@ final class QuestionEditor {
 
 	public static function afterTitle( \WP_Post $post ): void {
 		if ( Questions::POST_TYPE === $post->post_type ) {
-			echo '<p class="description" style="margin:12px 0 4px">' . esc_html__( 'Background (optional): a sentence or two shown under the question.', 'pulse-question' ) . '</p>';
+			echo '<p class="description" style="margin:12px 0 4px">' . esc_html__( 'Text (optional): a sentence or two of background, or a whole tip. Long text is shortened on cards, the home page, emails and shares; write your own short version below if you like.', 'pulse-question' ) . '</p>';
 		}
 	}
 
@@ -47,6 +48,35 @@ final class QuestionEditor {
 
 	public static function addBox(): void {
 		add_meta_box( 'pq-status', __( 'Status', 'pulse-question' ), array( self::class, 'render' ), Questions::POST_TYPE, 'side', 'high' );
+		// WordPress's Excerpt box, as the short version.
+		remove_meta_box( 'postexcerpt', Questions::POST_TYPE, 'normal' );
+		add_meta_box( 'postexcerpt', __( 'Short version (optional)', 'pulse-question' ), array( self::class, 'shortBox' ), Questions::POST_TYPE, 'normal', 'high' );
+	}
+
+	/** The short version: shown on cards, the home page, emails and shares instead of the text. */
+	public static function shortBox( \WP_Post $post ): void {
+		echo '<label class="screen-reader-text" for="excerpt">' . esc_html__( 'Short version', 'pulse-question' ) . '</label>';
+		echo '<textarea rows="3" cols="40" name="excerpt" id="excerpt" style="width:100%">' . esc_textarea( (string) $post->post_excerpt ) . '</textarea>';
+		echo '<p class="description">' . esc_html(
+			sprintf(
+				/* translators: %d: number of words. */
+				__( 'Shown on cards, the home page, the daily email and when it\'s shared, with a "Read more" link to the whole text. Leave it empty to use the text itself, or its first sentences when it\'s longer than about %d words.', 'pulse-question' ),
+				\PulseQuestion\Text::SHORT_WORDS
+			)
+		) . '</p>';
+	}
+
+	/**
+	 * Under the featured image: where it's used.
+	 *
+	 * @param string   $html    The box's content.
+	 * @param int|null $post_id The post.
+	 */
+	public static function imageNote( string $html, $post_id = null ): string {
+		if ( ! $post_id || Questions::POST_TYPE !== get_post_type( (int) $post_id ) ) {
+			return $html;
+		}
+		return $html . '<p class="description">' . esc_html__( 'Shown on its page, on cards, on the home page and in the daily email, and used when it\'s shared (Instagram keeps the generated image).', 'pulse-question' ) . '</p>';
 	}
 
 	public static function render( \WP_Post $post ): void {

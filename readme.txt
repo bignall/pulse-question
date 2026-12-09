@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.10.1
+Stable tag: 0.11.0
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -93,6 +93,11 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.11.0 =
+* Questions (and tips) can have a featured image. It's shown on the question's page, on cards, on the home page and in the daily email, and used when the question is shared on Facebook, X and in link previews. Instagram keeps the generated image.
+* A question's text can now be a whole tip. Where space is short (cards, the home page, the daily email, share descriptions, social posts), the "Short version" is shown with a "Read more" link; without one, the text itself is shown if it's short, or its first sentences.
+* Cards show each question's short text under it.
 
 = 0.10.1 =
 * With EtchwpKits SEO on, question pages share the question's own image again. EtchwpKits writes the share tags and Pulse Question gives it the image, the same way it works with Yoast SEO and Rank Math. Before, a shared question showed the site's share image.
