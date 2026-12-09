@@ -106,6 +106,7 @@ final class Feed {
 					static fn ( \WP_Term $t ): array => array(
 						'slug' => $t->slug,
 						'name' => Text::plain( $t->name ),
+						'url'  => is_string( get_term_link( $t ) ) ? (string) get_term_link( $t ) : '',
 					),
 					array_values( $terms )
 				) : array(),
