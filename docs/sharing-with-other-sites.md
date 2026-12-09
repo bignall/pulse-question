@@ -18,7 +18,7 @@ The latest 30 asked questions, newest first, today's included. Each question goe
 - its title and address
 - its short version and its full text
 - its featured image, in two sizes
-- its categories
+- its categories, with a link to each category's page
 - the day it was last asked
 - its number of answers
 
@@ -38,7 +38,7 @@ The feed is `GET /wp-json/pulse-question/v1/feed`, or `/?rest_route=/pulse-quest
     "short": "Plain text for cards", "more": true, "content": "<p>The full text</p>",
     "image": { "url": "…", "width": 1024, "height": 683, "alt": "…",
                "thumb": { "url": "…", "width": 768, "height": 512 } },
-    "categories": [ { "slug": "food", "name": "Food" } ],
+    "categories": [ { "slug": "food", "name": "Food", "url": "https://example.com/questions/category/food/" } ],
     "asked": "2026-12-09", "answers": 12, "modified": "2026-12-01T09:00:00+00:00"
   } ]
 }
