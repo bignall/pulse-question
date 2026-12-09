@@ -57,6 +57,7 @@ final class Bootstrap {
 					Social\Webhook::STATE => array(),
 					Social\Webhook::LOG => array(),
 					'pulse_question_social_secret'       => '',
+					Sharing\Share::ID . '_share_keys'   => array(), // Sharing keys (hashes only).
 					Admin\Setup::OPTION     => array(),
 				)
 			)

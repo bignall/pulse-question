@@ -30,6 +30,7 @@ const summaries = {
 	'members-and-mailing-list': 'Sign-up boxes, FluentCRM on this site or another, permissions and Test connection.',
 	'daily-email': 'Each new question emailed with yesterday\'s top answers, through FluentCRM or the built-in sender.',
 	'social-sharing': 'Share images, share tags and links, and automatic posts through Zapier, Make or n8n.',
+	'sharing-with-other-sites': 'Let another site you run show your latest questions or tips, with a key for each site.',
 	'branding-and-design': 'Your logo and colours, Automatic.css, Etch and other builders, and styling it yourself.',
 	developers: 'Blocks, shortcodes, query arguments, REST routes, and every action and filter.',
 	privacy: 'What the plugin stores, what it sends where, and what uninstalling removes.',

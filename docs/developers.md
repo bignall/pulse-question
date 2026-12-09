@@ -32,10 +32,14 @@
 | `pulse_question_seo_plugin` | Name of an SEO plugin writing share tags (the plugin then skips its own) |
 | `pulse_question_setup_steps` | The setup checklist |
 | `pulse_question_block_templates` | `false` turns off the block-theme templates |
+| `pulse_question_feed_count` | Questions in the sharing feed (default 30, at most 100) |
+| `pulse_question_feed_item` | One question in the sharing feed |
 
 ## REST routes
 
-Both need a logged-in member and an `X-WP-Nonce` header (`wp_rest`):
+`GET /wp-json/pulse-question/v1/feed` needs a sharing key instead: see [Sharing with other sites](sharing-with-other-sites.md).
+
+These two need a logged-in member and an `X-WP-Nonce` header (`wp_rest`):
 
 - `POST /wp-json/pulse-question/v1/vote` with `type` (`question` or `answer`) and `id`: toggles a vote and returns the count.
 - `POST /wp-json/pulse-question/v1/report` with `id`: reports an answer.
@@ -46,6 +50,7 @@ Both need a logged-in member and an `X-WP-Nonce` header (`wp_rest`):
 - **Answers:** comments on questions, with `_pulse_question_votes` (likes), `_pulse_question_check` (the moderation verdict) and `_pulse_question_reports`.
 - **Votes:** the table `{prefix}pulse_question_votes`.
 - **Settings:** the option `pulse_question_settings`.
+- **Sharing keys:** the option `pulse_question_share_keys` (each key's label, dates and a hash, never the key itself).
 
 ### Names before 0.6.0
 

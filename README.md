@@ -83,6 +83,10 @@ Filters: `pulse_question_email` (subject, preheader, body), `pulse_question_emai
 
 Filters: `pulse_question_share_image`, `pulse_question_share_image_colors`, `pulse_question_share_image_logo`, `pulse_question_share_image_font`, `pulse_question_share_links`, `pulse_question_social_payload`, `pulse_question_seo_plugin`. Action: `pulse_question_social_posted( $ok, $message )`.
 
+## Sharing with other sites
+
+Another site you run (with the companion plugin) can show this site's latest questions or tips. It fetches them about once a day from a keyed feed, `/wp-json/pulse-question/v1/feed`, and keeps a copy. Make a key for each site under **Settings → Sharing**. The feed holds the latest 30 asked questions with their text, short version, featured image, categories and number of answers. Filters: `pulse_question_feed_count`, `pulse_question_feed_item`.
+
 ## Shortcodes
 
 ```
