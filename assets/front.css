@@ -102,6 +102,33 @@
 .pq-today__image img {
 	max-block-size: 28rem;
 }
+/* On a phone, a wide image keeps the question on the first screen. */
+@media (max-width: 599px) {
+	.pq-today__image img {
+		aspect-ratio: 16 / 9;
+	}
+}
+/* [pulse_question_image] on a question's own page or anywhere else. */
+.pq-image,
+.pq-question__image {
+	margin: 0;
+	overflow: hidden;
+	border-radius: var(--pq-radius);
+}
+.pq-question__image {
+	max-inline-size: min(100%, 42rem);
+	margin-block: var(--space-m, 1.25rem) var(--space-l, 2rem);
+}
+.pq-image img,
+.pq-question__image img {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	object-fit: cover;
+}
+.pq-question__image img {
+	aspect-ratio: 3 / 2;
+}
 .pq-read-more {
 	margin-block: var(--space-s, 0.75rem) 0;
 	font-weight: 600;
@@ -159,8 +186,9 @@
 	color: inherit;
 	text-decoration: none;
 }
-/* The image runs to the card's edges. */
-.pq-card--image {
+/* The image runs to the card's edges (the plugin's cards, and a builder's with [pulse_question_image class="pq-card__image"]). */
+.pq-card--image,
+.pq-card:has(> .pq-card__image) {
 	overflow: hidden;
 }
 .pq-card__image {

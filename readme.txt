@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.12.0
+Stable tag: 0.12.1
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -93,6 +93,9 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.12.1 =
+* New shortcodes for page builders such as Etch: [pulse_question_image] shows a question's featured image (and nothing without one), and [pulse_question_short] shows its short text with a "Read more" link when there's more. Inside a loop they show the loop's question.
 
 = 0.12.0 =
 * Share questions with other sites you run. Make a key for each site in Settings → Sharing. The other site (with the Pulse Question companion plugin) fetches the latest asked questions about once a day: their text, short version, featured image, categories and number of answers. Questions waiting in the queue and the answers themselves are never shared. Revoke a key to stop sharing with that site.

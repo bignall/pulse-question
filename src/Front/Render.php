@@ -61,7 +61,8 @@ final class Render {
 		return $vars;
 	}
 
-	private static function style(): void {
+	/** The plugin's styles, unless turned off in Settings. */
+	public static function style(): void {
 		if ( ! Settings::get( 'load_styles' ) ) {
 			return;
 		}

@@ -98,6 +98,10 @@ Another site you run (with the companion plugin) can show this site's latest que
 [pulse_question_top_answers count="3"]    today's top answers (yesterday's until today has some)
 [pulse_question_recent_answers count="5"] the newest answers to any question
 [pulse_question_answers_button]           a question's answers button, as on the cards (in a loop)
+[pulse_question_image]                    a question's featured image (nothing without one)
+[pulse_question_image size="medium_large" class="pq-card__image"]  on a card
+[pulse_question_short]                    a question's short text, with "Read more" when there's more
+[pulse_question_short format="text"]      the short text alone, as plain text
 [pulse_question_past]                     cards of past questions, with page links
 [pulse_question_past count="6" paged="0"] the six latest, no page links
 [pulse_question_past category="ethics"]   one category (slug or id)
