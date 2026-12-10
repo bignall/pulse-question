@@ -47,6 +47,7 @@ final class ShareButtons {
 
 		$html  = '<div class="pq-share" data-pq-share-url="' . esc_attr( $url ) . '" data-pq-share-title="' . esc_attr( $title ) . '">';
 		$html .= '<span class="pq-share__label">' . esc_html__( 'Share this question', 'pulse-question' ) . '</span>';
+		$html .= '<span class="pq-share__links">';
 		$html .= self::button( 'pq-share__native', __( 'Share…', 'pulse-question' ), 'share', ' data-pq-share-native hidden' );
 		foreach ( $links as $key => [ $label, $href ] ) {
 			$key      = (string) $key;
@@ -65,7 +66,7 @@ final class ShareButtons {
 		}
 		$html .= self::button( 'pq-share__copy', __( 'Copy link', 'pulse-question' ), 'link', ' data-pq-copy data-copied="' . esc_attr__( 'Link copied', 'pulse-question' ) . '"' );
 		$html .= '<span class="pq-share__copied" role="status" aria-live="polite"></span>';
-		$html .= '</div>';
+		$html .= '</span></div>';
 		return $html;
 	}
 

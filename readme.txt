@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.12.3
+Stable tag: 0.12.4
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -93,6 +93,9 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.12.4 =
+* Share icons are smaller and sit in a light rounded box, with "Share this question" in small text above them. Change the box with --pq-share-border and --pq-share-radius.
 
 = 0.12.3 =
 * The sharing feed includes each category's page address, so other sites can link to it.

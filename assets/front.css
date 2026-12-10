@@ -748,18 +748,30 @@
 	}
 }
 
-/* Share links. */
+/* Share links: a light rounded box, "Share this question" in small text above the icons.
+   Set --pq-share-border or --pq-share-radius to change the box. */
 .pq-share {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.4rem 0.5rem;
+	display: inline-flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.35rem;
+	max-inline-size: 100%;
 	margin: var(--space-m, 1.25rem) 0;
+	padding: 0.5rem 0.65rem 0.65rem;
+	border: 1px solid var(--pq-share-border, var(--primary-light, color-mix(in srgb, var(--pq-accent) 35%, transparent)));
+	border-radius: var(--pq-share-radius, 18px);
 	font-size: var(--text-s, 0.9rem);
 }
 .pq-share__label {
-	margin-inline-end: 0.25rem;
-	font-weight: 600;
+	font-size: var(--text-xs, 0.75rem);
+	font-weight: 500;
+	color: color-mix(in srgb, currentColor 70%, transparent);
+}
+.pq-share__links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
 }
 .pq-share__link {
 	display: inline-flex;
@@ -794,8 +806,8 @@
 .pq-share__link--icon {
 	position: relative;
 	justify-content: center;
-	inline-size: 2.5rem;
-	block-size: 2.5rem;
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
 	padding: 0;
 	border: 0;
 	border-radius: 50%;
@@ -820,6 +832,8 @@
 .pq-share__icon {
 	display: block;
 	flex: none;
+	inline-size: 14px;
+	block-size: 14px;
 }
 /* The hover label, in the site's main colour (set --pq-tip-bg to change it). */
 .pq-share__link--icon[data-pq-tip]::after {

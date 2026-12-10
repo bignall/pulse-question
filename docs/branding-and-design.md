@@ -25,10 +25,12 @@ To restyle, set these custom properties on any parent element:
 | `--pq-border` | Borders |
 | `--pq-radius` | Corners |
 | `--pq-gap` | Spacing between cards |
+| `--pq-share-border` | The share box's border (Automatic.css's `--primary-light`, or a light tint of the accent) |
+| `--pq-share-radius` | The share box's corners (18px by default) |
 | `--pq-tip-bg` | The share icons' hover labels (your main colour by default) |
 | `--pq-page-bg` | The page background the cards' tint is mixed with (white by default) |
 
-To style everything yourself, untick **Settings → Branding → Use the plugin's styles**. The markup uses `pq-` classes, for example `.pq-today`, `.pq-today__question`, `.pq-cards`, `.pq-card`, `.pq-answers`, `.pq-answer`, `.pq-share` and `.pq-button`.
+To style everything yourself, untick **Settings → Branding → Use the plugin's styles**. The markup uses `pq-` classes, for example `.pq-today`, `.pq-today__question`, `.pq-cards`, `.pq-card`, `.pq-answers`, `.pq-answer`, `.pq-share`, `.pq-share__links` and `.pq-button`.
 
 ## Showing questions
 
