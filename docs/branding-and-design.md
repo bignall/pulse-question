@@ -25,10 +25,13 @@ To restyle, set these custom properties on any parent element:
 | `--pq-border` | Borders |
 | `--pq-radius` | Corners |
 | `--pq-gap` | Spacing between cards |
+| `--pq-share-border` | The share box's border (Automatic.css's `--primary-light`, or a light tint of the accent) |
+| `--pq-share-radius` | The share box's corners (18px by default) |
+| `--pq-input-border` | The answer box's border (Automatic.css's `--primary-light`, or a light tint of the accent) |
 | `--pq-tip-bg` | The share icons' hover labels (your main colour by default) |
 | `--pq-page-bg` | The page background the cards' tint is mixed with (white by default) |
 
-To style everything yourself, untick **Settings → Branding → Use the plugin's styles**. The markup uses `pq-` classes, for example `.pq-today`, `.pq-today__question`, `.pq-cards`, `.pq-card`, `.pq-answers`, `.pq-answer`, `.pq-share` and `.pq-button`.
+To style everything yourself, untick **Settings → Branding → Use the plugin's styles**. The markup uses `pq-` classes, for example `.pq-today`, `.pq-today__question`, `.pq-cards`, `.pq-card`, `.pq-answers`, `.pq-answer`, `.pq-share`, `.pq-share__links` and `.pq-button`.
 
 ## Showing questions
 
@@ -46,6 +49,7 @@ To style everything yourself, untick **Settings → Branding → Use the plugin'
 [pulse_question_answers_button]           a question's answers button, as on the cards (in a loop)
 [pulse_question_image]                    a question's featured image (nothing without one)
 [pulse_question_image size="medium_large" class="pq-card__image"]  on a card
+[pulse_question_image fallback="logo"]    the logo on a soft panel when there's no image (wide screens only)
 [pulse_question_short]                    a question's short text, with "Read more" when there's more
 [pulse_question_short format="text"]      the short text alone, as plain text
 [pulse_question_past]                     cards of past questions, with page links
@@ -65,4 +69,4 @@ new WP_Query( array( 'post_type' => 'pulse_question', 'pulse_question_view' => '
 new WP_Query( array( 'post_type' => 'pulse_question', 'pulse_question_view' => 'past', 'posts_per_page' => 12 ) ); // asked, newest first
 ```
 
-Loops set up before 0.6.0 with `pq_question` and `pq_view` keep working. A question's post date is the day it was last asked, so builders can show and sort by it. The background is the post content. In an Etch layout, add `[pulse_question_answer_box]`, `[pulse_question_top_answers]` and `[pulse_question_recent_answers]` under today's question, and `[pulse_question_answers_button]` inside a past-questions loop. For images and short text, use `[pulse_question_image]` and `[pulse_question_short]` (inside a loop, they show the loop's question; pass `id="{q.id}"` in Etch). The short text follows the same rule as everywhere else: the short version, else the text if it's short, else its first sentences. `[pulse_question_short]` adds a **Read more** link when the page has more, and `format="text"` gives plain text for a card's own `<p>`. `[pulse_question_image]` prints nothing for a question without an image, so it needs no condition; give it `class="pq-card__image"` on a card, `class="pq-today__image" loading="eager"` for today's question, or `class="pq-question__image"` on its page. To show the answers and share links on a custom question template, use the post content, or call `PulseQuestion\Front\AnswersView::render( $post_id )` and `PulseQuestion\Social\ShareButtons::render( $post_id )`.
+Loops set up before 0.6.0 with `pq_question` and `pq_view` keep working. A question's post date is the day it was last asked, so builders can show and sort by it. The background is the post content. In an Etch layout, add `[pulse_question_answer_box]`, `[pulse_question_top_answers]` and `[pulse_question_recent_answers]` under today's question, and `[pulse_question_answers_button]` inside a past-questions loop. For images and short text, use `[pulse_question_image]` and `[pulse_question_short]` (inside a loop, they show the loop's question; pass `id="{q.id}"` in Etch). The short text follows the same rule as everywhere else: the short version, else the text if it's short, else its first sentences. `[pulse_question_short]` adds a **Read more** link when the page has more, and `format="text"` gives plain text for a card's own `<p>`. `[pulse_question_image]` prints nothing for a question without an image, so it needs no condition (add `fallback="logo"` to show your logo on a soft panel instead, on screens 900px and wider, where an image would sit beside the text; it uses the logo from **Settings → Branding**); give it `class="pq-card__image"` on a card, `class="pq-today__image" loading="eager"` for today's question, or `class="pq-question__image"` on its page. To show the answers and share links on a custom question template, use the post content, or call `PulseQuestion\Front\AnswersView::render( $post_id )` and `PulseQuestion\Social\ShareButtons::render( $post_id )`.

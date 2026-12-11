@@ -11,6 +11,7 @@
  * [pulse_question_share id="12"]           a question's share links (today's without an id)
  * [pulse_question_image id="12"]           a question's featured image, or nothing without one (for page builders)
  * [pulse_question_image size="medium_large" class="pq-card__image" loading="lazy"]
+ * [pulse_question_image fallback="logo"]   the site's logo on a soft panel when there's no image (wide screens only)
  * [pulse_question_short id="12"]           a question's short text, with "Read more" when its page has more
  * [pulse_question_short format="text"]     the short text alone, as plain text (inside a builder's own <p>)
  * [pulse_question_past]                     cards of past questions, with page links
@@ -81,10 +82,11 @@ final class Shortcodes {
 	public static function image( array|string $atts = array() ): string {
 		$atts = shortcode_atts(
 			array(
-				'id'      => '0',
-				'size'    => 'large',
-				'class'   => 'pq-image',
-				'loading' => 'lazy',
+				'id'       => '0',
+				'size'     => 'large',
+				'class'    => 'pq-image',
+				'loading'  => 'lazy',
+				'fallback' => '',
 			),
 			(array) $atts,
 			'pulse_question_image'
@@ -95,7 +97,9 @@ final class Shortcodes {
 		}
 		Render::style();
 		$classes = implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', (string) $atts['class'] ) ?: array() ) ) );
-		return Render::image( $id, sanitize_key( (string) $atts['size'] ) ?: 'large', '' !== $classes ? $classes : 'pq-image', 'eager' === $atts['loading'] );
+		$classes = '' !== $classes ? $classes : 'pq-image';
+		$image   = Render::image( $id, sanitize_key( (string) $atts['size'] ) ?: 'large', $classes, 'eager' === $atts['loading'] );
+		return '' === $image && 'logo' === $atts['fallback'] ? Render::imageFallback( $classes ) : $image;
 	}
 
 	/**

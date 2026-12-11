@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.12.3
+Stable tag: 0.12.4
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -93,6 +93,14 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.12.4 =
+* Share icons are smaller and sit in a light rounded box, with "Share this question" in small text above them. Change the box with --pq-share-border and --pq-share-radius.
+* Less space above and below the line before the answers.
+* [pulse_question_image fallback="logo"] shows your logo on a soft panel when a question has no featured image, on wide screens where the image would sit beside the text.
+* Top and recent answer cards are tighter and sit in up to three columns where there's room, with the byline at the bottom of each card. Hovering a card changes only its background, so the text stays readable.
+* The answer form has a smaller Post answer button, a brighter border on the answer box (set --pq-input-border to change it) and reads "Your answer:".
+* The Good question pill and the answers' heart buttons have hover text ("Like this question? Give it a vote", "You liked this answer", and so on).
 
 = 0.12.3 =
 * The sharing feed includes each category's page address, so other sites can link to it.

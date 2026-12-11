@@ -25,6 +25,10 @@
 			post( 'vote', { type: button.dataset.pqVote, id: Number( button.dataset.pqId ) } )
 				.then( ( result ) => {
 					button.setAttribute( 'aria-pressed', result.voted ? 'true' : 'false' );
+					const tip = result.voted ? button.dataset.pqTipOn : button.dataset.pqTipOff;
+					if ( tip ) {
+						button.dataset.pqTip = tip;
+					}
 					button.querySelector( '.pq-vote__count' ).textContent = String( result.count );
 				} )
 				.catch( () => form.submit() )

@@ -100,6 +100,22 @@ final class Branding {
 		return $icon > 0 ? self::file( $icon ) : '';
 	}
 
+	/**
+	 * Address of the logo image for the site's pages (the image stand-in), following the same
+	 * choice as logoPath(), with the bundled logo when there's none.
+	 */
+	public static function logoUrl(): string {
+		$choice = (int) Settings::get( 'brand_logo' );
+		$ids    = -1 === $choice ? array() : ( $choice > 0 ? array( $choice ) : array( (int) get_theme_mod( 'custom_logo' ), (int) get_option( 'site_icon' ) ) );
+		foreach ( $ids as $id ) {
+			$url = $id > 0 ? wp_get_attachment_image_url( $id, 'medium' ) : false;
+			if ( is_string( $url ) && '' !== $url ) {
+				return $url;
+			}
+		}
+		return App::url( 'assets/img/logo.png' );
+	}
+
 	/** Where the automatic logo comes from: logo, icon or none. */
 	public static function automaticSource(): string {
 		$custom = (int) get_theme_mod( 'custom_logo' );
