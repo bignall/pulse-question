@@ -397,6 +397,15 @@ final class Render {
 		return '' !== $img ? '<figure class="' . esc_attr( $css_class ) . '">' . $img . '</figure>' : '';
 	}
 
+	/**
+	 * A stand-in for a question without a featured image: the site's logo on a soft panel. Hidden
+	 * on narrow screens by the stylesheet, where an empty space doesn't need filling.
+	 */
+	public static function imageFallback( string $css_class ): string {
+		$logo = \PulseQuestion\Branding::logoUrl();
+		return '<figure class="' . esc_attr( $css_class ) . ' pq-image--fallback" aria-hidden="true"><img src="' . esc_url( $logo ) . '" alt="" loading="lazy" decoding="async" /></figure>';
+	}
+
 	private static function bubble(): string {
 		return '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>';
 	}

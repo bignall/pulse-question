@@ -102,6 +102,27 @@
 .pq-today__image img {
 	max-block-size: 28rem;
 }
+/* [pulse_question_image fallback="logo"]: the logo on a soft panel, only where there's room beside the text. */
+.pq-image--fallback {
+	display: none;
+}
+@media (min-width: 900px) {
+	.pq-image--fallback {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 4 / 3;
+		border: 1px solid var(--pq-fallback-border, var(--primary-light, color-mix(in srgb, var(--pq-accent) 35%, transparent)));
+		background: radial-gradient(circle at 30% 25%, var(--primary-ultra-light, color-mix(in srgb, var(--pq-accent) 8%, #fff)) 0%, color-mix(in oklch, var(--pq-accent-2) 12%, #fff) 100%);
+	}
+	.pq-image--fallback.pq-image--fallback img {
+		inline-size: 45%;
+		block-size: auto;
+		max-block-size: none;
+		aspect-ratio: auto;
+		object-fit: contain;
+		opacity: 0.9;
+	}
+}
 /* On a phone, a wide image keeps the question on the first screen. */
 @media (max-width: 599px) {
 	.pq-today__image img {

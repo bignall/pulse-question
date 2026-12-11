@@ -97,6 +97,7 @@ Share images use the Inter font by The Inter Project Authors, under the SIL Open
 = 0.12.4 =
 * Share icons are smaller and sit in a light rounded box, with "Share this question" in small text above them. Change the box with --pq-share-border and --pq-share-radius.
 * Less space above and below the line before the answers.
+* [pulse_question_image fallback="logo"] shows your logo on a soft panel when a question has no featured image, on wide screens where the image would sit beside the text.
 * Top and recent answer cards are tighter and sit in up to three columns where there's room, with the byline at the bottom of each card. Hovering a card changes only its background, so the text stays readable.
 * The answer form has a smaller Post answer button, a brighter border on the answer box (set --pq-input-border to change it) and reads "Your answer:".
 * The Good question pill and the answers' heart buttons have hover text ("Like this question? Give it a vote", "You liked this answer", and so on).
