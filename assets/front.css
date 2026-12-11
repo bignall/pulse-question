@@ -439,11 +439,11 @@
 	text-transform: uppercase;
 	opacity: 0.7;
 }
-/* One column, or two where each can be at least 22rem wide. */
+/* One to three columns: as many as fit at 18rem or more each, never more than three. */
 .pq-top-answers__list {
 	--pq-cols-gap: var(--space-s, 0.75rem);
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(22rem, calc((100% - var(--pq-cols-gap)) / 2))), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(18rem, calc((100% - 2 * var(--pq-cols-gap)) / 3))), 1fr));
 	gap: var(--pq-cols-gap);
 	margin: 0;
 	padding: 0;
