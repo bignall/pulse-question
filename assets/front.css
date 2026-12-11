@@ -754,10 +754,10 @@
 	display: inline-flex;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: 0.35rem;
+	gap: 0.15rem;
 	max-inline-size: 100%;
 	margin: var(--space-m, 1.25rem) 0;
-	padding: 0.5rem 0.65rem 0.65rem;
+	padding: 0.3rem 0.65rem 0.65rem;
 	border: 1px solid var(--pq-share-border, var(--primary-light, color-mix(in srgb, var(--pq-accent) 35%, transparent)));
 	border-radius: var(--pq-share-radius, 18px);
 	font-size: var(--text-s, 0.9rem);
@@ -765,6 +765,7 @@
 .pq-share__label {
 	font-size: var(--text-xs, 0.75rem);
 	font-weight: 500;
+	line-height: 1.3;
 	color: color-mix(in srgb, currentColor 70%, transparent);
 }
 .pq-share__links {
