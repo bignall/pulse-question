@@ -32,6 +32,10 @@ fi
 if grep -rq "namespace Bignall\\\\WPSiteSync" vendor vendor-prefixed 2>/dev/null; then
 	echo "Unprefixed WP Site Sync found in build" >&2; exit 1
 fi
+# Claude is called over WordPress's HTTP API (src/Claude/Api.php): no SDK in the zip.
+if [ -d vendor-prefixed/anthropic-ai ] || [ -d vendor/anthropic-ai ]; then
+	echo "Anthropic SDK found in build" >&2; exit 1
+fi
 
 rm -f "$OUT/$SLUG-$VERSION.zip"
 (cd "$WORK" && zip -qr "$OUT/$SLUG-$VERSION.zip" "$SLUG")

@@ -20,11 +20,6 @@ namespace PulseQuestion\Claude;
 
 use PulseQuestion\Questions;
 use PulseQuestion\Settings;
-use PulseQuestion\Vendor\Anthropic\Core\Exceptions\APIConnectionException;
-use PulseQuestion\Vendor\Anthropic\Core\Exceptions\APIStatusException;
-use PulseQuestion\Vendor\Anthropic\Core\Exceptions\AuthenticationException;
-use PulseQuestion\Vendor\Anthropic\Core\Exceptions\InternalServerException;
-use PulseQuestion\Vendor\Anthropic\Core\Exceptions\RateLimitException;
 
 final class Generator {
 
@@ -71,63 +66,61 @@ final class Generator {
 
 		$model = (string) Settings::get( 'claude_model' );
 		try {
-			$client  = Api::client( 180.0, 2 );
-			$message = $client->beta->messages->create(
-				model: $model,
-				maxTokens: 16000,
-				system: self::systemPrompt(),
-				messages: array(
-					array(
-						'role'    => 'user',
-						'content' => self::userPrompt( $count, $theme ),
+			/**
+			 * Seconds to wait for the Anthropic API. Writing a batch of questions can take a minute or two.
+			 *
+			 * @param int $timeout Default 180.
+			 */
+			$timeout = (int) apply_filters( 'pulse_question_claude_timeout', 180 );
+			$message = Api::messages(
+				array(
+					'model'         => $model,
+					'max_tokens'    => 16000,
+					'system'        => self::systemPrompt(),
+					'messages'      => array(
+						array(
+							'role'    => 'user',
+							'content' => self::userPrompt( $count, $theme ),
+						),
 					),
-				),
-				outputConfig: array(
-					'effort' => (string) Settings::get( 'claude_effort' ),
-					'format' => array(
-						'type'   => 'json_schema',
-						'schema' => self::schema(),
+					'output_config' => array(
+						'effort' => (string) Settings::get( 'claude_effort' ),
+						'format' => array(
+							'type'   => 'json_schema',
+							'schema' => self::schema(),
+						),
 					),
+					'fallbacks'     => 'default',
 				),
-				fallbacks: 'default',
-				betas: array( 'server-side-fallback-2026-07-01' ),
+				array( 'server-side-fallback-2026-07-01' ),
+				$timeout,
+				2
 			);
-		} catch ( AuthenticationException ) {
-			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_auth', __( 'The Anthropic API key was refused. Check it in Questions → Settings.', 'pulse-question' ) ) );
-		} catch ( RateLimitException ) {
-			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_rate', __( 'The Anthropic API is busy (rate limit). Try again in a few minutes.', 'pulse-question' ) ) );
-		} catch ( InternalServerException ) {
-			// 5xx, including 529 overloaded: the SDK has already retried.
-			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_busy', __( 'Anthropic\'s servers are busy or having trouble right now. Try again in a few minutes.', 'pulse-question' ) ) );
-		} catch ( APIStatusException $e ) {
-			$detail = $e->getAPIMessage();
-			$detail = null !== $detail && '' !== $detail ? $detail : sprintf( 'HTTP %d', (int) $e->status );
-			/* translators: %s: error from the Anthropic API. */
-			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_api', sprintf( __( 'The Anthropic API returned an error: %s', 'pulse-question' ), $detail ) ) );
-		} catch ( APIConnectionException $e ) {
-			/* translators: %s: error message. */
-			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_connect', sprintf( __( 'Couldn\'t reach the Anthropic API: %s', 'pulse-question' ), $e->getMessage() ) ) );
+		} catch ( ApiException $e ) {
+			return self::fail( $trigger, self::apiError( $e ) );
 		} catch ( \Throwable $e ) {
 			/* translators: %s: error message. */
 			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_error', sprintf( __( 'Writing questions failed: %s', 'pulse-question' ), $e->getMessage() ) ) );
 		}
 
-		if ( 'refusal' === $message->stopReason ) {
+		$stop = (string) ( $message['stop_reason'] ?? '' );
+		if ( 'refusal' === $stop ) {
 			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_refusal', __( 'Claude declined this request. Try a different theme or adjust the guidance in Settings.', 'pulse-question' ) ) );
 		}
 
 		$json = '';
 		$used = $model;
-		foreach ( $message->content as $block ) {
-			if ( 'text' === $block->type ) {
-				$json .= $block->text;
-			} elseif ( 'fallback' === $block->type ) {
-				$used = (string) ( $block->to->model ?? $used );
+		foreach ( (array) ( $message['content'] ?? array() ) as $block ) {
+			$type = is_array( $block ) ? (string) ( $block['type'] ?? '' ) : '';
+			if ( 'text' === $type ) {
+				$json .= (string) ( $block['text'] ?? '' );
+			} elseif ( 'fallback' === $type ) {
+				$used = (string) ( $block['to']['model'] ?? $used );
 			}
 		}
 		$data = json_decode( $json, true );
 		if ( ! is_array( $data ) || ! isset( $data['questions'] ) || ! is_array( $data['questions'] ) ) {
-			$why = 'max_tokens' === $message->stopReason ? __( 'The answer was cut off.', 'pulse-question' ) : __( 'The answer wasn\'t in the expected format.', 'pulse-question' );
+			$why = 'max_tokens' === $stop ? __( 'The answer was cut off.', 'pulse-question' ) : __( 'The answer wasn\'t in the expected format.', 'pulse-question' );
 			/* translators: %s: reason. */
 			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_format', sprintf( __( 'Writing questions failed: %s', 'pulse-question' ), $why ) ) );
 		}
@@ -139,8 +132,8 @@ final class Generator {
 				'added'   => count( $result['added'] ),
 				'skipped' => $result['skipped'],
 				'model'   => $used,
-				'input'   => (int) ( $message->usage->inputTokens ?? 0 ),
-				'output'  => (int) ( $message->usage->outputTokens ?? 0 ),
+				'input'   => (int) ( $message['usage']['input_tokens'] ?? 0 ),
+				'output'  => (int) ( $message['usage']['output_tokens'] ?? 0 ),
 				'error'   => '',
 			)
 		);
@@ -152,6 +145,30 @@ final class Generator {
 		 */
 		do_action( 'pulse_question_claude_wrote', $result['added'], $trigger );
 		return $result + array( 'model' => $used );
+	}
+
+	/**
+	 * The message to show for a failed API call.
+	 */
+	public static function apiError( ApiException $e ): \WP_Error {
+		$status = $e->status;
+		if ( 0 === $status ) {
+			/* translators: %s: error message. */
+			return new \WP_Error( 'pulse_question_claude_connect', sprintf( __( 'Couldn\'t reach the Anthropic API: %s', 'pulse-question' ), $e->getMessage() ) );
+		}
+		if ( 401 === $status ) {
+			return new \WP_Error( 'pulse_question_claude_auth', __( 'The Anthropic API key was refused. Check it in Questions → Settings.', 'pulse-question' ) );
+		}
+		if ( 429 === $status ) {
+			return new \WP_Error( 'pulse_question_claude_rate', __( 'The Anthropic API is busy (rate limit). Try again in a few minutes.', 'pulse-question' ) );
+		}
+		if ( $status >= 500 ) {
+			// 5xx, including 529 overloaded: already retried.
+			return new \WP_Error( 'pulse_question_claude_busy', __( 'Anthropic\'s servers are busy or having trouble right now. Try again in a few minutes.', 'pulse-question' ) );
+		}
+		$detail = '' !== $e->getMessage() ? $e->getMessage() : sprintf( 'HTTP %d', $status );
+		/* translators: %s: error from the Anthropic API. */
+		return new \WP_Error( 'pulse_question_claude_api', sprintf( __( 'The Anthropic API returned an error: %s', 'pulse-question' ), $detail ) );
 	}
 
 	/**
