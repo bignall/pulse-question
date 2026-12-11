@@ -486,8 +486,8 @@
 
 /* Answers. */
 .pq-answers {
-	margin-block-start: var(--space-xl, 2.5rem);
-	padding-block-start: var(--space-l, 2rem);
+	margin-block-start: var(--space-s, 0.75rem);
+	padding-block-start: var(--space-m, 1.25rem);
 	border-block-start: 1px solid var(--pq-border);
 }
 .pq-answers__head {
@@ -707,6 +707,45 @@
 	line-height: 1.2;
 	text-decoration: none;
 	cursor: pointer;
+}
+/* Vote hover text (and on keyboard focus), above the button's left edge, like the share icons'. */
+.pq-vote[data-pq-tip] {
+	position: relative;
+}
+.pq-vote[data-pq-tip]::after {
+	content: attr(data-pq-tip);
+	position: absolute;
+	inset-block-end: calc(100% + 0.5rem);
+	inset-inline-start: 0;
+	z-index: 5;
+	padding: 0.35em 0.7em;
+	border-radius: 999px;
+	background: var(--pq-tip-bg, var(--pq-accent));
+	color: #fff;
+	font-size: 0.75rem;
+	font-weight: 700;
+	line-height: 1.2;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transform: translateY(0.2rem);
+	transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.pq-vote[data-pq-tip]:hover::after,
+.pq-vote[data-pq-tip]:focus-visible::after {
+	opacity: 1;
+	transform: none;
+}
+@media (hover: none) {
+	.pq-vote[data-pq-tip]::after {
+		display: none;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.pq-vote[data-pq-tip]::after {
+		transition: none;
+		transform: none;
+	}
 }
 .pq-vote__icon {
 	fill: none;

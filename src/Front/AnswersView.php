@@ -341,7 +341,7 @@ final class AnswersView {
 		if ( ! $waiting ) {
 			$html .= '<div class="pq-answer__actions">';
 			$html .= (int) $c->user_id === $user && $user > 0
-				? '<span class="pq-vote pq-vote--own">' . self::heart() . '<span class="pq-vote__count">' . esc_html( number_format_i18n( Votes::count( 'answer', $id ) ) ) . '</span></span>'
+				? '<span class="pq-vote pq-vote--own" data-pq-tip="' . esc_attr__( 'Votes for your answer', 'pulse-question' ) . '">' . self::heart() . '<span class="pq-vote__count">' . esc_html( number_format_i18n( Votes::count( 'answer', $id ) ) ) . '</span></span>'
 				: self::voteButton( 'answer', $id, $user, '', isset( $voted[ $id ] ) );
 			if ( ( $user > 0 || Guests::enabled() ) && comments_open( (int) $c->comment_post_ID ) ) {
 				$parent = $is_reply ? (int) $c->comment_parent : $id;
@@ -376,12 +376,17 @@ final class AnswersView {
 		$num   = '<span class="pq-vote__count">' . esc_html( number_format_i18n( $count ) ) . '</span>';
 		$aria  = 'question' === $type ? __( 'Vote for this question', 'pulse-question' ) : __( 'Vote for this answer', 'pulse-question' );
 		if ( $user <= 0 ) {
-			return '<a class="pq-vote" href="' . esc_url( wp_login_url( (string) get_permalink() . '#pq-answers' ) ) . '" aria-label="' . esc_attr( $aria ) . '">' . self::heart() . $text . $num . '</a>';
+			$tip = 'question' === $type ? __( 'Log in to vote for this question', 'pulse-question' ) : __( 'Log in to vote for this answer', 'pulse-question' );
+			return '<a class="pq-vote" href="' . esc_url( wp_login_url( (string) get_permalink() . '#pq-answers' ) ) . '" aria-label="' . esc_attr( $aria ) . '" data-pq-tip="' . esc_attr( $tip ) . '">' . self::heart() . $text . $num . '</a>';
 		}
 		$voted = $voted ?? Votes::hasVoted( $type, $id, $user );
+		// Hover text before and after voting; the script swaps them when the vote changes.
+		$tip_off = 'question' === $type ? __( 'Like this question? Give it a vote', 'pulse-question' ) : __( 'Like this answer? Give it a vote', 'pulse-question' );
+		$tip_on  = 'question' === $type ? __( 'You liked this question', 'pulse-question' ) : __( 'You liked this answer', 'pulse-question' );
+		$tips    = ' data-pq-tip="' . esc_attr( $voted ? $tip_on : $tip_off ) . '" data-pq-tip-on="' . esc_attr( $tip_on ) . '" data-pq-tip-off="' . esc_attr( $tip_off ) . '"';
 		return '<form class="pq-vote-form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 			. wp_nonce_field( 'pulse_question_vote', '_wpnonce', true, false )
 			. '<input type="hidden" name="action" value="pulse_question_vote" /><input type="hidden" name="type" value="' . esc_attr( $type ) . '" /><input type="hidden" name="id" value="' . $id . '" />'
-			. '<button type="submit" class="pq-vote" aria-pressed="' . ( $voted ? 'true' : 'false' ) . '" aria-label="' . esc_attr( $aria ) . '" data-pq-vote="' . esc_attr( $type ) . '" data-pq-id="' . $id . '">' . self::heart() . $text . $num . '</button></form>';
+			. '<button type="submit" class="pq-vote" aria-pressed="' . ( $voted ? 'true' : 'false' ) . '" aria-label="' . esc_attr( $aria ) . '" data-pq-vote="' . esc_attr( $type ) . '" data-pq-id="' . $id . '"' . $tips . '>' . self::heart() . $text . $num . '</button></form>';
 	}
 }

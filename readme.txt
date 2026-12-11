@@ -96,6 +96,8 @@ Share images use the Inter font by The Inter Project Authors, under the SIL Open
 
 = 0.12.4 =
 * Share icons are smaller and sit in a light rounded box, with "Share this question" in small text above them. Change the box with --pq-share-border and --pq-share-radius.
+* Less space above and below the line before the answers.
+* The Good question pill and the answers' heart buttons have hover text ("Like this question? Give it a vote", "You liked this answer", and so on).
 
 = 0.12.3 =
 * The sharing feed includes each category's page address, so other sites can link to it.
