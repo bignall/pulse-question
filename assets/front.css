@@ -452,8 +452,10 @@
 .pq-top-answer {
 	display: flex;
 }
+/* The answer at the top of the card, the byline at the bottom. */
 .pq-top-answer__link {
-	display: block;
+	display: flex;
+	flex-direction: column;
 	inline-size: 100%;
 	padding: var(--space-xs, 0.5rem) var(--space-s, 0.75rem);
 	border-inline-start: 3px solid var(--pq-accent);
@@ -472,7 +474,8 @@
 }
 .pq-top-answer__meta {
 	display: block;
-	margin-block-start: 0.15em;
+	margin-block-start: auto;
+	padding-block-start: 0.35em;
 	line-height: 1.35;
 	font-size: var(--text-xs, 0.8rem);
 	opacity: 0.7;
