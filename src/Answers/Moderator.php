@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace PulseQuestion\Answers;
 
 use PulseQuestion\Claude\Api;
+use PulseQuestion\Claude\ApiException;
 use PulseQuestion\Claude\Generator;
 use PulseQuestion\Settings;
 
@@ -182,31 +183,37 @@ final class Moderator {
 			 * @param float $timeout Default 25.
 			 */
 			$timeout = (float) apply_filters( 'pulse_question_moderation_timeout', 25.0 );
-			$message = Api::client( $timeout, 1 )->beta->messages->create(
-				model: $model,
-				maxTokens: 2000,
-				system: self::systemPrompt(),
-				messages: array(
-					array(
-						'role'    => 'user',
-						'content' => self::userPrompt( $answer, $question ),
+			$message = Api::messages(
+				array(
+					'model'         => $model,
+					'max_tokens'    => 2000,
+					'system'        => self::systemPrompt(),
+					'messages'      => array(
+						array(
+							'role'    => 'user',
+							'content' => self::userPrompt( $answer, $question ),
+						),
 					),
-				),
-				outputConfig: array(
-					'effort' => (string) Settings::get( 'moderation_effort' ),
-					'format' => array(
-						'type'   => 'json_schema',
-						'schema' => self::schema(),
+					'output_config' => array(
+						'effort' => (string) Settings::get( 'moderation_effort' ),
+						'format' => array(
+							'type'   => 'json_schema',
+							'schema' => self::schema(),
+						),
 					),
+					'fallbacks'     => 'default',
 				),
-				fallbacks: 'default',
-				betas: array( 'server-side-fallback-2026-07-01' ),
+				array( 'server-side-fallback-2026-07-01' ),
+				(int) ceil( $timeout ),
+				1
 			);
+		} catch ( ApiException $e ) {
+			return $fail( '' !== $e->getMessage() ? $e->getMessage() : sprintf( 'HTTP %d', $e->status ) );
 		} catch ( \Throwable $e ) {
 			return $fail( $e->getMessage() );
 		}
 
-		if ( 'refusal' === $message->stopReason ) {
+		if ( 'refusal' === ( $message['stop_reason'] ?? '' ) ) {
 			// Declined even with fallbacks: a person should look at it.
 			return array(
 				'decision' => 'review',
@@ -218,11 +225,12 @@ final class Moderator {
 		}
 		$json = '';
 		$used = $model;
-		foreach ( $message->content as $block ) {
-			if ( 'text' === $block->type ) {
-				$json .= $block->text;
-			} elseif ( 'fallback' === $block->type ) {
-				$used = (string) ( $block->to->model ?? $used );
+		foreach ( (array) ( $message['content'] ?? array() ) as $block ) {
+			$type = is_array( $block ) ? (string) ( $block['type'] ?? '' ) : '';
+			if ( 'text' === $type ) {
+				$json .= (string) ( $block['text'] ?? '' );
+			} elseif ( 'fallback' === $type ) {
+				$used = (string) ( $block['to']['model'] ?? $used );
 			}
 		}
 		$data = json_decode( $json, true );
