@@ -464,9 +464,11 @@
 	color: inherit;
 	text-decoration: none;
 }
+/* Hover changes only the background, so the text stays readable (themes often colour link text on hover). */
 .pq-top-answer__link:hover,
 .pq-top-answer__link:focus-visible {
 	background: color-mix(in srgb, var(--pq-accent) 8%, var(--pq-card-bg));
+	color: inherit;
 }
 .pq-top-answer__text {
 	display: block;
