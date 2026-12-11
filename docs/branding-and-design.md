@@ -27,6 +27,7 @@ To restyle, set these custom properties on any parent element:
 | `--pq-gap` | Spacing between cards |
 | `--pq-share-border` | The share box's border (Automatic.css's `--primary-light`, or a light tint of the accent) |
 | `--pq-share-radius` | The share box's corners (18px by default) |
+| `--pq-input-border` | The answer box's border (Automatic.css's `--primary-light`, or a light tint of the accent) |
 | `--pq-tip-bg` | The share icons' hover labels (your main colour by default) |
 | `--pq-page-bg` | The page background the cards' tint is mixed with (white by default) |
 

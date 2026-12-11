@@ -158,7 +158,7 @@ final class AnswersView {
 		if ( $guest ) {
 			$out .= '<p class="pq-answer-form__member">' . esc_html__( 'Already a member?', 'pulse-question' ) . ' <a href="' . esc_url( wp_login_url( (string) $back ) ) . '">' . esc_html__( 'Log in', 'pulse-question' ) . '</a></p>';
 		}
-		$out .= '<label class="pq-answer-form__label" for="' . $id . '">' . esc_html__( 'Your answer', 'pulse-question' ) . '</label>';
+		$out .= '<label class="pq-answer-form__label" for="' . $id . '">' . esc_html__( 'Your answer:', 'pulse-question' ) . '</label>';
 		if ( '' === $box ) {
 			$out .= '<p class="pq-answer-form__replying" hidden><span></span> <button type="button" class="pq-link" data-pq-cancel-reply>' . esc_html__( 'Cancel', 'pulse-question' ) . '</button></p>';
 		}
