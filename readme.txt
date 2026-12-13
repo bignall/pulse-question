@@ -94,6 +94,9 @@ Share images use the Inter font by The Inter Project Authors, under the SIL Open
 
 == Changelog ==
 
+= Unreleased =
+* Claude can write tips instead of questions, for sites that post a daily tip. Choose Tips under Settings → Claude → What to write. Each tip comes with a short statement title (no question mark), a one- or two-sentence short version saved as the excerpt, and a full tip of two or three short paragraphs ending in a "Try this:" line, plus a category. Repeats are still left out by title. Questions stay the default, so existing sites write questions exactly as before.
+
 = 0.12.5 =
 * Much smaller download: the plugin calls the Anthropic API through WordPress's own HTTP functions instead of bundling Anthropic's PHP library. The zip is about 0.7 MB instead of 6.4 MB. Writing questions and moderating answers work as before, with the same models, prompts, retries and error messages.
 * The answer check's time limit (pulse_question_moderation_timeout, 25 seconds by default) now applies to each request. pulse_question_claude_timeout (180 seconds) applies to writing questions.

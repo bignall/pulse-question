@@ -189,7 +189,16 @@ final class SettingsPage {
 				remove: __( 'Remove the saved key', 'pulse-question' )
 			);
 		}
-		$f->textarea( 'claude_guidance', __( 'Guidance', 'pulse-question' ), esc_html__( 'What kind of questions to write: subjects, tone, what to avoid. Leave empty to use the built-in guidance (big variety, politics only on rare occasions).', 'pulse-question' ), 7 );
+		$f->radio(
+			'claude_kind',
+			__( 'What to write', 'pulse-question' ),
+			array(
+				'questions' => __( 'Questions: one question with a short background line', 'pulse-question' ),
+				'tips'      => __( 'Tips: a statement title, a short version, and a full tip of two or three paragraphs ending in "Try this:"', 'pulse-question' ),
+			),
+			esc_html__( 'For a site that posts a daily tip rather than a question to answer. The guidance below still sets the subjects and tone.', 'pulse-question' )
+		);
+		$f->textarea( 'claude_guidance', __( 'Guidance', 'pulse-question' ), esc_html__( 'What kind of questions or tips to write: subjects, tone, what to avoid. Leave empty to use the built-in guidance (for questions: big variety, politics only on rare occasions).', 'pulse-question' ), 7 );
 		$store = $f->settings();
 		?>
 		<tr>
