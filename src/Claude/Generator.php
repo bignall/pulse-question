@@ -111,7 +111,7 @@ final class Generator {
 			return self::fail( $trigger, self::apiError( $e ) );
 		} catch ( \Throwable $e ) {
 			/* translators: %s: error message. */
-			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_error', sprintf( __( 'Writing questions failed: %s', 'pulse-question' ), $e->getMessage() ) ) );
+			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_error', sprintf( __( 'Writing entries failed: %s', 'pulse-question' ), $e->getMessage() ) ) );
 		}
 
 		$stop = (string) ( $message['stop_reason'] ?? '' );
@@ -134,7 +134,7 @@ final class Generator {
 		if ( ! is_array( $data ) || ! isset( $data[ $list ] ) || ! is_array( $data[ $list ] ) ) {
 			$why = 'max_tokens' === $stop ? __( 'The answer was cut off.', 'pulse-question' ) : __( 'The answer wasn\'t in the expected format.', 'pulse-question' );
 			/* translators: %s: reason. */
-			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_format', sprintf( __( 'Writing questions failed: %s', 'pulse-question' ), $why ) ) );
+			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_format', sprintf( __( 'Writing entries failed: %s', 'pulse-question' ), $why ) ) );
 		}
 
 		$result = self::save( $data[ $list ], $kind );

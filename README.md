@@ -11,7 +11,7 @@ A WordPress plugin for a thought-provoking question every day. Add questions (or
 - **Page builders (Etch and others):** query `pulse_question` posts with `pulse_question_view` = `today` or `past` in any WP Query loop (the pre-0.6.0 names `pq_question` and `pq_view` still work). A question's date is the day it was last asked.
 - **Works with [To-do Hub](https://github.com/bignall/todo-hub):** a task when the queue gets short (high priority once it's empty) or questions are waiting for approval.
 
-- **Questions written by Claude:** press **Write questions** in the Queue (with an optional theme), or turn on automatic top-up so Claude writes a batch whenever the queue gets short. They wait for your approval unless you turn on auto-approve. See below.
+- **Questions written by Claude:** press **Write entries** in the Queue (with an optional theme), or turn on automatic top-up so Claude writes a batch whenever the queue gets short. They wait for your approval unless you turn on auto-approve. See below.
 
 - **Answers from members, checked automatically:** visitors answer with just their email (no sign-up first), and members vote and reply. Every new member is offered the mailing list. Claude checks every answer before it appears, and members can report answers. See below.
 
@@ -29,9 +29,9 @@ Add an [Anthropic API key](https://platform.claude.com/settings/keys) under **Qu
 define( 'PULSE_QUESTION_ANTHROPIC_API_KEY', 'sk-ant-...' );
 ```
 
-- **On demand:** Questions → Queue → *Write questions with Claude*: how many, and an optional theme.
+- **On demand:** Questions → Queue → *Write with Claude*: how many, and an optional theme.
 - **Automatic top-up:** when the questions in the queue plus those waiting for approval cover fewer days than you set (14 by default), the hourly check writes a batch (10 by default). At most one batch every 6 hours; after a failure the wait doubles, up to 2 days.
-- **Approval:** Claude's questions wait for approval (marked *Claude* in the Queue) unless *Approve Claude's questions straight away* is on.
+- **Approval:** Claude's questions wait for approval (marked *Claude* in the Queue) unless *Approve Claude's entries straight away* is on.
 - **Guidance:** editable in Settings. The default asks for big variety and keeps politics to rare occasions.
 - **Questions or tips:** *What to write* in Settings. Questions (the default) are one question with a background line. Tips are for sites that post a daily tip: a short statement title with no question mark, a one- or two-sentence short version (saved as the excerpt), and a full tip of two or three short `<p>` paragraphs ending in `<p><strong>Try this:</strong> …</p>` (saved as the content, through `wp_kses_post`). Your guidance sets the subjects and tone either way.
 - **What's sent:** the guidance, the categories in use and the titles of the latest 300 questions (so it doesn't repeat itself). Each question comes back with a background line and a category. Repeats of existing questions are left out.

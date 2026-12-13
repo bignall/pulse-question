@@ -150,7 +150,7 @@ final class QueuePage {
 				<div class="pq-panel">
 					<h2>
 						<?php
-						/* translators: %s: number of questions. */
+						/* translators: %s: number of entries. */
 						echo esc_html( sprintf( __( 'Waiting for approval (%s)', 'pulse-question' ), number_format_i18n( count( $waiting ) ) ) );
 						?>
 						<a class="button button-small" href="<?php echo esc_url( self::actionUrl( 'pulse_question_approve_all' ) ); ?>"><?php esc_html_e( 'Approve all', 'pulse-question' ); ?></a>
@@ -173,7 +173,7 @@ final class QueuePage {
 			<div class="pq-panel">
 				<h2>
 					<?php
-					/* translators: %s: number of questions. */
+					/* translators: %s: number of entries. */
 					echo esc_html( sprintf( _n( 'Up next: %s question', 'Up next: %s questions', count( $queue ), 'pulse-question' ), number_format_i18n( count( $queue ) ) ) );
 					?>
 				</h2>
@@ -231,10 +231,10 @@ final class QueuePage {
 	private static function claudePanel(): void {
 		?>
 		<div class="pq-panel">
-			<h2><?php esc_html_e( 'Write questions with Claude', 'pulse-question' ); ?></h2>
+			<h2><?php esc_html_e( 'Write with Claude', 'pulse-question' ); ?></h2>
 			<?php if ( ! Generator::isConfigured() ) : ?>
 				<p>
-					<?php esc_html_e( 'Add an Anthropic API key in Settings and Claude can write questions for you, on demand or whenever the queue gets short.', 'pulse-question' ); ?>
+					<?php esc_html_e( 'Add an Anthropic API key in Settings and Claude can write entries for you, on demand or whenever the queue gets short.', 'pulse-question' ); ?>
 					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . Questions::POST_TYPE . '&page=' . SettingsPage::SLUG ) ); ?>"><?php esc_html_e( 'Settings', 'pulse-question' ); ?></a>
 				</p>
 			<?php else : ?>
@@ -245,14 +245,14 @@ final class QueuePage {
 						<input type="number" name="count" min="1" max="30" class="small-text" value="<?php echo esc_attr( (string) Settings::get( 'claude_batch' ) ); ?>" /></label>
 					<label><?php esc_html_e( 'Theme (optional)', 'pulse-question' ); ?>
 						<input type="text" name="theme" class="regular-text" placeholder="<?php esc_attr_e( 'e.g. winter, food and family, the future', 'pulse-question' ); ?>" /></label>
-					<?php submit_button( __( 'Write questions', 'pulse-question' ), 'secondary', 'submit', false ); ?>
+					<?php submit_button( __( 'Write entries', 'pulse-question' ), 'secondary', 'submit', false ); ?>
 					<span class="spinner" style="float:none"></span>
 				</form>
 				<p class="description">
 					<?php
 					echo esc_html(
 						Settings::get( 'claude_auto_approve' )
-							? __( 'They go straight into the queue (approval is off for Claude\'s questions in Settings). It takes up to a minute or two.', 'pulse-question' )
+							? __( 'They go straight into the queue (approval is off for Claude\'s entries in Settings). It takes up to a minute or two.', 'pulse-question' )
 							: __( 'They wait for your approval below. It takes up to a minute or two.', 'pulse-question' )
 					);
 					if ( TopUp::enabled() ) {
@@ -277,9 +277,9 @@ final class QueuePage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		$count = isset( $_GET['n'] ) ? absint( $_GET['n'] ) : 0;
 		$texts = array(
-			/* translators: %s: number of questions. */
+			/* translators: %s: number of entries. */
 			'added'    => sprintf( _n( '%s question added.', '%s questions added.', $count, 'pulse-question' ), number_format_i18n( $count ) ),
-			/* translators: %s: number of questions. */
+			/* translators: %s: number of entries. */
 			'approved' => sprintf( _n( '%s question approved.', '%s questions approved.', $count, 'pulse-question' ), number_format_i18n( $count ) ),
 			'reordered' => __( 'Queue order saved.', 'pulse-question' ),
 			'asked'    => __( 'Today\'s question changed.', 'pulse-question' ),
@@ -291,27 +291,27 @@ final class QueuePage {
 		if ( 'claude' === $msg && 0 === $count ) {
 			echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html(
 				$skipped
-					/* translators: %s: number of questions. */
-					? sprintf( _n( 'Claude\'s %s question was a repeat of one you already have, so nothing was added. Try a theme.', 'Claude\'s %s questions were all repeats of ones you already have, so nothing was added. Try a theme.', $skipped, 'pulse-question' ), number_format_i18n( $skipped ) )
-					: __( 'Claude didn\'t write any questions this time. Try again, or try a theme.', 'pulse-question' )
+					/* translators: %s: number of entries. */
+					? sprintf( _n( 'Claude\'s %s entry was a repeat of one you already have, so nothing was added. Try a theme.', 'Claude\'s %s entries were all repeats of ones you already have, so nothing was added. Try a theme.', $skipped, 'pulse-question' ), number_format_i18n( $skipped ) )
+					: __( 'Claude didn\'t write any entries this time. Try again, or try a theme.', 'pulse-question' )
 			) . '</p></div>';
 			return;
 		}
 		if ( 'claude' === $msg ) {
 			$texts['claude'] = ( $skipped
-				/* translators: %s: number of questions. */
+				/* translators: %s: number of entries. */
 				? sprintf( _n( '%s repeat was left out.', '%s repeats were left out.', $skipped, 'pulse-question' ), number_format_i18n( $skipped ) ) . ' '
 				: '' );
 			$texts['claude'] = ( Settings::get( 'claude_auto_approve' )
-				/* translators: %s: number of questions. */
-				? sprintf( _n( 'Claude wrote %s question; it\'s in the queue.', 'Claude wrote %s questions; they\'re in the queue.', $count, 'pulse-question' ), number_format_i18n( $count ) )
-				/* translators: %s: number of questions. */
-				: sprintf( _n( 'Claude wrote %s question; it\'s waiting for your approval.', 'Claude wrote %s questions; they\'re waiting for your approval.', $count, 'pulse-question' ), number_format_i18n( $count ) ) ) . ' ' . $texts['claude'];
+				/* translators: %s: number of entries. */
+				? sprintf( _n( 'Claude wrote %s entry; it\'s in the queue.', 'Claude wrote %s entries; they\'re in the queue.', $count, 'pulse-question' ), number_format_i18n( $count ) )
+				/* translators: %s: number of entries. */
+				: sprintf( _n( 'Claude wrote %s entry; it\'s waiting for your approval.', 'Claude wrote %s entries; they\'re waiting for your approval.', $count, 'pulse-question' ), number_format_i18n( $count ) ) ) . ' ' . $texts['claude'];
 		}
 		if ( 'claude_error' === $msg ) {
 			$error = (string) get_transient( 'pulse_question_claude_error_' . get_current_user_id() );
 			delete_transient( 'pulse_question_claude_error_' . get_current_user_id() );
-			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( '' !== $error ? $error : __( 'Writing questions failed.', 'pulse-question' ) ) . '</p></div>';
+			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( '' !== $error ? $error : __( 'Writing entries failed.', 'pulse-question' ) ) . '</p></div>';
 			return;
 		}
 		if ( isset( $texts[ $msg ] ) ) {

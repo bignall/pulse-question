@@ -78,7 +78,7 @@ Adds branding settings and a setup checklist, and renames the plugin's data to l
 
 == External services ==
 
-When you use "Write questions with Claude" or automatic top-up, the plugin sends the guidance from Settings, the names of your question categories and the titles of your latest 300 questions to the Anthropic API (api.anthropic.com), to write new questions. Nothing is sent until you add an API key. When automatic moderation is on (the default once a key is added), the text of each answer and the question it answers are sent to the Anthropic API, together with your moderation guidelines, to decide whether to publish it. Member names and email addresses are not sent. Anthropic's terms: https://www.anthropic.com/legal/commercial-terms and privacy policy: https://www.anthropic.com/legal/privacy
+When you use "Write with Claude" or automatic top-up, the plugin sends the guidance from Settings, the names of your question categories and the titles of your latest 300 questions to the Anthropic API (api.anthropic.com), to write new questions. Nothing is sent until you add an API key. When automatic moderation is on (the default once a key is added), the text of each answer and the question it answers are sent to the Anthropic API, together with your moderation guidelines, to decide whether to publish it. Member names and email addresses are not sent. Anthropic's terms: https://www.anthropic.com/legal/commercial-terms and privacy policy: https://www.anthropic.com/legal/privacy
 
 If you turn on Sign in with Google (Settings → Members), a visitor who clicks "Continue with Google" is sent to Google (accounts.google.com) to sign in. Your site then sends Google your client ID and secret and a one-time code (oauth2.googleapis.com) and gets back that person's Google account id, verified email address and name (openidconnect.googleapis.com), to log them in or create their account. Nothing is sent until you add a Google client ID and a visitor clicks the button. Google's terms: https://policies.google.com/terms and privacy policy: https://policies.google.com/privacy
 
@@ -96,6 +96,7 @@ Share images use the Inter font by The Inter Project Authors, under the SIL Open
 
 = Unreleased =
 * Claude can write tips instead of questions, for sites that post a daily tip. Choose Tips under Settings → Claude → What to write. Each tip comes with a short statement title (no question mark), a one- or two-sentence short version saved as the excerpt, and a full tip of two or three short paragraphs ending in a "Try this:" line, plus a category. Repeats are still left out by title. Questions stay the default, so existing sites write questions exactly as before.
+* The Claude button and messages in the Queue and Settings say "entries" instead of "questions", so they fit questions, tips or anything else: "Write with Claude", "Write entries", "Writing entries failed", "Approve Claude's entries straight away" and so on.
 
 = 0.12.5 =
 * Much smaller download: the plugin calls the Anthropic API through WordPress's own HTTP functions instead of bundling Anthropic's PHP library. The zip is about 0.7 MB instead of 6.4 MB. Writing questions and moderating answers work as before, with the same models, prompts, retries and error messages.

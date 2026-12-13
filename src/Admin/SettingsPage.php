@@ -184,7 +184,7 @@ final class SettingsPage {
 			$f->secret(
 				'claude_api_key',
 				__( 'Anthropic API key', 'pulse-question' ),
-				__( 'From <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. To keep it out of the database, add <code>define( \'PULSE_QUESTION_ANTHROPIC_API_KEY\', \'…\' );</code> to <code>wp-config.php</code> instead. Each batch of 10 questions costs a few cents.', 'pulse-question' ),
+				__( 'From <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. To keep it out of the database, add <code>define( \'PULSE_QUESTION_ANTHROPIC_API_KEY\', \'…\' );</code> to <code>wp-config.php</code> instead. Each batch of 10 entries costs a few cents.', 'pulse-question' ),
 				'sk-ant-…',
 				remove: __( 'Remove the saved key', 'pulse-question' )
 			);
@@ -198,17 +198,17 @@ final class SettingsPage {
 			),
 			esc_html__( 'For a site that posts a daily tip rather than a question to answer. The guidance below still sets the subjects and tone.', 'pulse-question' )
 		);
-		$f->textarea( 'claude_guidance', __( 'Guidance', 'pulse-question' ), esc_html__( 'What kind of questions or tips to write: subjects, tone, what to avoid. Leave empty to use the built-in guidance (for questions: big variety, politics only on rare occasions).', 'pulse-question' ), 7 );
+		$f->textarea( 'claude_guidance', __( 'Guidance', 'pulse-question' ), esc_html__( 'What kind of entries to write: subjects, tone, what to avoid. Leave empty to use the built-in guidance (for questions: big variety, politics only on rare occasions).', 'pulse-question' ), 7 );
 		$store = $f->settings();
 		?>
 		<tr>
 			<th scope="row"><?php esc_html_e( 'Keep the queue topped up', 'pulse-question' ); ?></th>
 			<td>
-				<?php $flag( 'claude_auto', __( 'Write more questions automatically when the queue gets short', 'pulse-question' ) ); ?>
+				<?php $flag( 'claude_auto', __( 'Write more entries automatically when the queue gets short', 'pulse-question' ) ); ?>
 				<p>
 					<?php esc_html_e( 'When fewer than', 'pulse-question' ); ?>
 					<input type="number" min="1" max="90" class="small-text" name="<?php echo esc_attr( $store->field( 'claude_target_days' ) ); ?>" value="<?php echo esc_attr( (string) $store->get( 'claude_target_days' ) ); ?>" />
-					<?php esc_html_e( 'days of questions are in the queue or waiting for approval, write', 'pulse-question' ); ?>
+					<?php esc_html_e( 'days of entries are in the queue or waiting for approval, write', 'pulse-question' ); ?>
 					<input type="number" min="1" max="30" class="small-text" name="<?php echo esc_attr( $store->field( 'claude_batch' ) ); ?>" value="<?php echo esc_attr( (string) $store->get( 'claude_batch' ) ); ?>" />
 					<?php esc_html_e( 'more.', 'pulse-question' ); ?>
 				</p>
@@ -218,7 +218,7 @@ final class SettingsPage {
 		<tr>
 			<th scope="row"><?php esc_html_e( 'Approval', 'pulse-question' ); ?></th>
 			<td>
-				<?php $flag( 'claude_auto_approve', __( 'Approve Claude\'s questions straight away', 'pulse-question' ) ); ?>
+				<?php $flag( 'claude_auto_approve', __( 'Approve Claude\'s entries straight away', 'pulse-question' ) ); ?>
 				<p class="description"><?php esc_html_e( 'Off: they wait for your approval in the Queue, so nothing is asked that you haven\'t read.', 'pulse-question' ); ?></p>
 			</td>
 		</tr>
