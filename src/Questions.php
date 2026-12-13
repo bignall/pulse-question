@@ -194,7 +194,7 @@ final class Questions {
 	 * @param string $status draft, pending or approved.
 	 * @param string $source Where it came from, e.g. mine.
 	 */
-	public static function add( string $title, string $status = 'approved', string $source = 'mine', string $background = '' ): int|\WP_Error {
+	public static function add( string $title, string $status = 'approved', string $source = 'mine', string $background = '', string $excerpt = '' ): int|\WP_Error {
 		$title = trim( sanitize_text_field( $title ) );
 		if ( '' === $title ) {
 			return new \WP_Error( 'pulse_question_empty', __( 'A question needs some words.', 'pulse-question' ) );
@@ -204,6 +204,7 @@ final class Questions {
 				'post_type'    => self::POST_TYPE,
 				'post_title'   => $title,
 				'post_content' => wp_kses_post( $background ),
+				'post_excerpt' => sanitize_text_field( $excerpt ),
 				'post_status'  => 'draft',
 				'pulse_question_status'    => $status,
 				'menu_order'   => self::nextOrder(),

@@ -38,9 +38,9 @@ Add an [Anthropic API key](https://platform.claude.com/settings/keys) under **Se
 define( 'PULSE_QUESTION_ANTHROPIC_API_KEY', 'sk-ant-...' );
 ```
 
-- **On demand:** in the Queue, use **Write questions with Claude**. Choose how many, and give a theme if you like (for example "winter", or "food and family").
+- **On demand:** in the Queue, use **Write with Claude**. Choose how many, and give a theme if you like (for example "winter", or "food and family").
 - **Automatic top-up:** when the queued and waiting questions cover fewer days than you set (14 by default), the hourly check writes a batch (10 by default). It runs at most once every 6 hours, and waits longer after a failure.
-- **Approval:** Claude's questions wait for you, marked *Claude*, unless you turn on *Approve Claude's questions straight away*.
+- **Approval:** Claude's questions wait for you, marked *Claude*, unless you turn on *Approve Claude's entries straight away*.
 - **Guidance:** an editable brief. The default asks for a big variety of everyday, reflective and playful questions, with politics only on rare occasions.
 - **What's sent:** the guidance, your category names and the titles of your latest 300 questions, so Claude doesn't repeat itself. Repeats are left out anyway.
 - **Model:** Claude Opus 5.5 at medium effort by default. You can change both. Recent batches and their token counts are listed in Settings.

@@ -7,6 +7,10 @@
  * background line and a category, comes back through structured output. The questions are added
  * as waiting for approval, or approved if Settings says so.
  *
+ * Two kinds of writing, chosen in Settings (claude_kind): questions (the default: a question with a
+ * short background line) or tips, for sites that post a daily tip: a statement title, a short
+ * version saved as the excerpt and a full HTML body ending in a "Try this:" line.
+ *
  * The API key comes from the PULSE_QUESTION_ANTHROPIC_API_KEY constant (wp-config.php) or
  * Settings. Requests use server-side fallbacks, so a request the model declines for policy
  * reasons is retried on a fallback model instead of failing.
@@ -29,6 +33,12 @@ final class Generator {
 
 	/** How many recent questions Claude sees, to avoid repeats. */
 	private const RECENT = 300;
+
+	/** What Claude writes: questions (a question and a background line) or tips (a full tip). */
+	public const KINDS = array( 'questions', 'tips' );
+
+	/** Default guidance for tips, used when the guidance setting is empty on a tips site. */
+	public const DEFAULT_TIPS_GUIDANCE = "Big variety of practical, everyday subjects. Accurate, specific and kind; nothing risky, and suggest asking a professional when something could be serious.\nWarm and encouraging, never preachy or alarming.";
 
 	/** Default guidance: big variety, politics only on rare occasions. */
 	public const DEFAULT_GUIDANCE = "Big variety. Mix personal memories, hypotheticals, values and character, relationships, work and money, creativity, childhood, the future, nature and science, food and travel, culture, small everyday pleasures, playful and funny questions, and the occasional deep philosophical one.\nThought-provoking but answerable by anyone, in a sentence or a paragraph, without special knowledge.\nWarm and curious, never preachy. Nothing that could embarrass, shame or upset people who answer in public.\nStay away from politics, parties, elections and divisive current events. On rare occasions (no more than about one question in fifty), a civic or political question is fine if it invites personal reflection rather than taking sides.";
@@ -65,6 +75,7 @@ final class Generator {
 		}
 
 		$model = (string) Settings::get( 'claude_model' );
+		$kind  = self::kind();
 		try {
 			/**
 			 * Seconds to wait for the Anthropic API. Writing a batch of questions can take a minute or two.
@@ -76,18 +87,18 @@ final class Generator {
 				array(
 					'model'         => $model,
 					'max_tokens'    => 16000,
-					'system'        => self::systemPrompt(),
+					'system'        => self::systemPrompt( $kind ),
 					'messages'      => array(
 						array(
 							'role'    => 'user',
-							'content' => self::userPrompt( $count, $theme ),
+							'content' => self::userPrompt( $count, $theme, $kind ),
 						),
 					),
 					'output_config' => array(
 						'effort' => (string) Settings::get( 'claude_effort' ),
 						'format' => array(
 							'type'   => 'json_schema',
-							'schema' => self::schema(),
+							'schema' => self::schema( $kind ),
 						),
 					),
 					'fallbacks'     => 'default',
@@ -100,7 +111,7 @@ final class Generator {
 			return self::fail( $trigger, self::apiError( $e ) );
 		} catch ( \Throwable $e ) {
 			/* translators: %s: error message. */
-			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_error', sprintf( __( 'Writing questions failed: %s', 'pulse-question' ), $e->getMessage() ) ) );
+			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_error', sprintf( __( 'Writing entries failed: %s', 'pulse-question' ), $e->getMessage() ) ) );
 		}
 
 		$stop = (string) ( $message['stop_reason'] ?? '' );
@@ -119,13 +130,14 @@ final class Generator {
 			}
 		}
 		$data = json_decode( $json, true );
-		if ( ! is_array( $data ) || ! isset( $data['questions'] ) || ! is_array( $data['questions'] ) ) {
+		$list = 'tips' === $kind ? 'tips' : 'questions';
+		if ( ! is_array( $data ) || ! isset( $data[ $list ] ) || ! is_array( $data[ $list ] ) ) {
 			$why = 'max_tokens' === $stop ? __( 'The answer was cut off.', 'pulse-question' ) : __( 'The answer wasn\'t in the expected format.', 'pulse-question' );
 			/* translators: %s: reason. */
-			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_format', sprintf( __( 'Writing questions failed: %s', 'pulse-question' ), $why ) ) );
+			return self::fail( $trigger, new \WP_Error( 'pulse_question_claude_format', sprintf( __( 'Writing entries failed: %s', 'pulse-question' ), $why ) ) );
 		}
 
-		$result = self::save( $data['questions'] );
+		$result = self::save( $data[ $list ], $kind );
 		self::log(
 			array(
 				'trigger' => $trigger,
@@ -171,13 +183,21 @@ final class Generator {
 		return new \WP_Error( 'pulse_question_claude_api', sprintf( __( 'The Anthropic API returned an error: %s', 'pulse-question' ), $detail ) );
 	}
 
+	/** What Claude writes on this site: questions or tips (Settings, claude_kind). */
+	public static function kind(): string {
+		$kind = (string) Settings::get( 'claude_kind' );
+		return in_array( $kind, self::KINDS, true ) ? $kind : 'questions';
+	}
+
 	/**
-	 * Add the questions Claude wrote, skipping repeats.
+	 * Add the questions or tips Claude wrote, skipping repeats (by title).
 	 *
-	 * @param array<mixed> $items Decoded questions.
+	 * @param array<mixed> $items Decoded questions or tips.
+	 * @param string|null  $kind  questions or tips; null for the setting.
 	 * @return array{added: list<int>, skipped: int}
 	 */
-	public static function save( array $items ): array {
+	public static function save( array $items, ?string $kind = null ): array {
+		$kind = $kind ?? self::kind();
 		$seen = array();
 		foreach ( self::existingTitles( 0 ) as $title ) {
 			$seen[ self::normalize( $title ) ] = true;
@@ -189,21 +209,24 @@ final class Generator {
 			if ( ! is_array( $item ) ) {
 				continue;
 			}
-			$question = trim( (string) ( $item['question'] ?? '' ) );
-			$key      = self::normalize( $question );
-			if ( '' === $key || isset( $seen[ $key ] ) || mb_strlen( $question ) > 300 ) {
+			$entry = self::entry( $item, $kind );
+			if ( null === $entry ) {
+				++$skipped;
+				continue;
+			}
+			$key = self::normalize( $entry['title'] );
+			if ( isset( $seen[ $key ] ) ) {
 				++$skipped;
 				continue;
 			}
 			$seen[ $key ] = true;
-			$id           = Questions::add( $question, $status, self::SOURCE, sanitize_text_field( (string) ( $item['background'] ?? '' ) ) );
+			$id           = Questions::add( $entry['title'], $status, self::SOURCE, $entry['content'], $entry['excerpt'] );
 			if ( is_wp_error( $id ) ) {
 				++$skipped;
 				continue;
 			}
-			$category = trim( sanitize_text_field( (string) ( $item['category'] ?? '' ) ) );
-			if ( '' !== $category && mb_strlen( $category ) <= 40 ) {
-				wp_set_object_terms( $id, $category, Questions::TAXONOMY );
+			if ( '' !== $entry['category'] ) {
+				wp_set_object_terms( $id, $entry['category'], Questions::TAXONOMY );
 			}
 			$added[] = $id;
 		}
@@ -213,13 +236,68 @@ final class Generator {
 		);
 	}
 
+	/**
+	 * One item from Claude as the post to add, or null when it's unusable (no title, too long, no
+	 * tip body). Questions: the background line is the content and there's no excerpt. Tips: the
+	 * short version is the excerpt and the HTML body is the content (kept to what posts allow).
+	 *
+	 * @param array<mixed> $item A decoded question or tip.
+	 * @return array{title: string, content: string, excerpt: string, category: string}|null
+	 */
+	public static function entry( array $item, string $kind ): ?array {
+		$tips  = 'tips' === $kind;
+		// Questions are checked as written (Questions::add() cleans them), as they always were.
+		$title = $tips ? trim( sanitize_text_field( (string) ( $item['title'] ?? '' ) ) ) : trim( (string) ( $item['question'] ?? '' ) );
+		if ( '' === self::normalize( $title ) || mb_strlen( $title ) > 300 ) {
+			return null;
+		}
+		$category = trim( sanitize_text_field( (string) ( $item['category'] ?? '' ) ) );
+		$category = mb_strlen( $category ) <= 40 ? $category : '';
+		if ( ! $tips ) {
+			return array(
+				'title'    => $title,
+				'content'  => sanitize_text_field( (string) ( $item['background'] ?? '' ) ),
+				'excerpt'  => '',
+				'category' => $category,
+			);
+		}
+		$body = trim( wp_kses_post( (string) ( $item['body'] ?? '' ) ) );
+		if ( '' === trim( wp_strip_all_tags( $body ) ) ) {
+			return null;
+		}
+		return array(
+			'title'    => $title,
+			'content'  => $body,
+			'excerpt'  => trim( sanitize_text_field( (string) ( $item['short'] ?? '' ) ) ),
+			'category' => $category,
+		);
+	}
+
 	/** For spotting repeats: lowercase, letters and digits only. */
 	public static function normalize( string $text ): string {
 		return (string) preg_replace( '/[^\p{L}\p{N}]+/u', '', mb_strtolower( $text ) );
 	}
 
-	public static function systemPrompt(): string {
-		$guidance = trim( (string) Settings::get( 'claude_guidance' ) );
+	/**
+	 * @param string|null $kind     questions or tips; null for the setting.
+	 * @param string|null $guidance The owner's guidance; null for the setting.
+	 */
+	public static function systemPrompt( ?string $kind = null, ?string $guidance = null ): string {
+		$kind     = $kind ?? self::kind();
+		$guidance = trim( $guidance ?? (string) Settings::get( 'claude_guidance' ) );
+		if ( 'tips' === $kind ) {
+			if ( '' === $guidance ) {
+				$guidance = self::DEFAULT_TIPS_GUIDANCE;
+			}
+			return "You write tips for a website that posts one helpful tip each day. Anyone can read it, so each tip should be practical, accurate and easy to act on.\n\n"
+				. "Each tip has four parts:\n"
+				. "- title: a short statement of the tip, usually 4 to 12 words, in plain, warm English. It is not a question and has no question mark.\n"
+				. "- short: a short version in one or two sentences, shown on cards, the home page, emails and shares. Plain text, no HTML.\n"
+				. "- body: the full tip in HTML: two or three short <p> paragraphs that explain what to do and why, then a last paragraph that starts with <strong>Try this:</strong> and gives one small, concrete thing to do today, like <p><strong>Try this:</strong> …</p>. Use only <p>, <strong> and <em>; no headings, lists, links or images.\n"
+				. "- category: a short category name (one to three words).\n\n"
+				. "Make every tip in a batch different in subject, and different from the tips the site already has.\n\n"
+				. "Guidance from the site owner:\n" . $guidance;
+		}
 		if ( '' === $guidance ) {
 			$guidance = self::DEFAULT_GUIDANCE;
 		}
@@ -229,18 +307,27 @@ final class Generator {
 			. "Guidance from the site owner:\n" . $guidance;
 	}
 
-	public static function userPrompt( int $count, string $theme = '' ): string {
-		$categories = get_terms(
-			array(
-				'taxonomy'   => Questions::TAXONOMY,
-				'hide_empty' => false,
-				'fields'     => 'names',
-			)
-		);
-		$categories = is_array( $categories ) ? $categories : array();
-		$recent     = self::existingTitles( self::RECENT );
+	/**
+	 * @param string|null       $kind       questions or tips; null for the setting.
+	 * @param list<string>|null $categories Category names in use; null to look them up.
+	 * @param list<string>|null $recent     The site's titles, newest first; null to look them up.
+	 */
+	public static function userPrompt( int $count, string $theme = '', ?string $kind = null, ?array $categories = null, ?array $recent = null ): string {
+		$kind = $kind ?? self::kind();
+		if ( null === $categories ) {
+			$categories = get_terms(
+				array(
+					'taxonomy'   => Questions::TAXONOMY,
+					'hide_empty' => false,
+					'fields'     => 'names',
+				)
+			);
+			$categories = is_array( $categories ) ? $categories : array();
+		}
+		$recent = $recent ?? self::existingTitles( self::RECENT );
+		$tips   = 'tips' === $kind;
 
-		$text = sprintf( 'Write %d new questions.', $count );
+		$text = sprintf( $tips ? 'Write %d new tips.' : 'Write %d new questions.', $count );
 		if ( '' !== trim( $theme ) ) {
 			$text .= ' Theme for this batch: ' . trim( sanitize_text_field( $theme ) ) . '. Keep variety within the theme.';
 		}
@@ -248,13 +335,53 @@ final class Generator {
 			? 'Categories in use (reuse one when it fits; otherwise make a new short one): ' . implode( ', ', $categories ) . '.'
 			: 'No categories exist yet: make short, reusable ones.' );
 		if ( $recent ) {
-			$text .= "\n\nQuestions the site already has. Don't repeat or closely paraphrase any of them:\n- " . implode( "\n- ", $recent );
+			$text .= "\n\n" . ( $tips ? 'Tips the site already has' : 'Questions the site already has' ) . ". Don't repeat or closely paraphrase any of them:\n- " . implode( "\n- ", $recent );
 		}
 		return $text;
 	}
 
-	/** @return array<string, mixed> */
-	public static function schema(): array {
+	/**
+	 * The JSON Claude answers with.
+	 *
+	 * @param string|null $kind questions or tips; null for the setting.
+	 * @return array<string, mixed>
+	 */
+	public static function schema( ?string $kind = null ): array {
+		if ( 'tips' === ( $kind ?? self::kind() ) ) {
+			return array(
+				'type'                 => 'object',
+				'properties'           => array(
+					'tips' => array(
+						'type'  => 'array',
+						'items' => array(
+							'type'                 => 'object',
+							'properties'           => array(
+								'title'    => array(
+									'type'        => 'string',
+									'description' => 'The tip as a short statement, with no question mark.',
+								),
+								'short'    => array(
+									'type'        => 'string',
+									'description' => 'A short version in one or two sentences, plain text.',
+								),
+								'body'     => array(
+									'type'        => 'string',
+									'description' => 'The full tip: two or three short <p> paragraphs, then <p><strong>Try this:</strong> …</p>.',
+								),
+								'category' => array(
+									'type'        => 'string',
+									'description' => 'A short category name, one to three words.',
+								),
+							),
+							'required'             => array( 'title', 'short', 'body', 'category' ),
+							'additionalProperties' => false,
+						),
+					),
+				),
+				'required'             => array( 'tips' ),
+				'additionalProperties' => false,
+			);
+		}
 		return array(
 			'type'                 => 'object',
 			'properties'           => array(
