@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.12.5
+Stable tag: 0.13.0
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -94,7 +94,7 @@ Share images use the Inter font by The Inter Project Authors, under the SIL Open
 
 == Changelog ==
 
-= Unreleased =
+= 0.13.0 =
 * Claude can write tips instead of questions, for sites that post a daily tip. Choose Tips under Settings → Claude → What to write. Each tip comes with a short statement title (no question mark), a one- or two-sentence short version saved as the excerpt, and a full tip of two or three short paragraphs ending in a "Try this:" line, plus a category. Repeats are still left out by title. Questions stay the default, so existing sites write questions exactly as before.
 * The Claude button and messages in the Queue and Settings say "entries" instead of "questions", so they fit questions, tips or anything else: "Write with Claude", "Write entries", "Writing entries failed", "Approve Claude's entries straight away" and so on.
 
