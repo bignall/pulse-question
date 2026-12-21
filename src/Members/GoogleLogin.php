@@ -75,12 +75,20 @@ final class GoogleLogin {
 		return add_query_arg( 'redirect_to', rawurlencode( $back ), self::redirectUri() );
 	}
 
-	/** The "Continue with Google" button, or '' when it isn't set up. */
-	public static function button( string $back ): string {
+	/**
+	 * The "Continue with Google" button, or '' when it isn't set up.
+	 *
+	 * @param bool $on_page On the site's pages: one plain address with the page to come back to
+	 *                      in data-pq-back (see Front\LoginLinks), not one address per page.
+	 */
+	public static function button( string $back, bool $on_page = false ): string {
 		if ( ! self::isConfigured() ) {
 			return '';
 		}
-		return '<a class="pq-button pq-google" href="' . esc_url( self::startUrl( $back ) ) . '">' . self::logo() . '<span>' . esc_html__( 'Continue with Google', 'pulse-question' ) . '</span></a>';
+		$link = $on_page
+			? 'href="' . esc_url( self::redirectUri() ) . '"' . \PulseQuestion\Front\LoginLinks::attrs( $back )
+			: 'href="' . esc_url( self::startUrl( $back ) ) . '" rel="nofollow"';
+		return '<a class="pq-button pq-google" ' . $link . '>' . self::logo() . '<span>' . esc_html__( 'Continue with Google', 'pulse-question' ) . '</span></a>';
 	}
 
 	private static function logo(): string {
@@ -139,9 +147,13 @@ final class GoogleLogin {
 			);
 			return;
 		}
-		$back = isset( $_GET['redirect_to'] ) ? wp_validate_redirect( esc_url_raw( wp_unslash( (string) $_GET['redirect_to'] ) ), home_url( '/' ) ) : home_url( '/' );
+		$back = isset( $_GET['redirect_to'] ) ? wp_validate_redirect( esc_url_raw( wp_unslash( (string) $_GET['redirect_to'] ) ), home_url( '/' ) ) : '';
 		// phpcs:enable
-		self::start( $back );
+		if ( '' === $back ) {
+			// The button on a page, used without its script: back to that page.
+			$back = \PulseQuestion\Front\LoginLinks::referer();
+		}
+		self::start( '' !== $back ? $back : home_url( '/' ) );
 	}
 
 	private static function start( string $back ): void {

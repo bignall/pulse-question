@@ -113,7 +113,7 @@ final class EmailLink {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- where to go afterwards; validated when used.
 		$to   = isset( $_REQUEST['redirect_to'] ) ? wp_validate_redirect( esc_url_raw( wp_unslash( (string) $_REQUEST['redirect_to'] ) ), '' ) : '';
 		$args = '' !== $to ? array( 'redirect_to' => $to ) : array();
-		echo '<p class="pq-email-login" style="margin:0 0 16px"><a href="' . esc_url( self::address( $args ) ) . '">' . esc_html__( 'Email me a log-in link instead', 'pulse-question' ) . '</a></p>';
+		echo '<p class="pq-email-login" style="margin:0 0 16px"><a href="' . esc_url( self::address( $args ) ) . '" rel="nofollow">' . esc_html__( 'Email me a log-in link instead', 'pulse-question' ) . '</a></p>';
 	}
 
 	/** wp-login.php?action=pulse_question_link: ask for a link, or use one. */
@@ -227,7 +227,7 @@ final class EmailLink {
 			. '<p><label for="pq-link-email">' . esc_html__( 'Email address', 'pulse-question' ) . '</label>'
 			. '<input type="email" name="email" id="pq-link-email" class="input" autocomplete="email" required /></p>'
 			. '<p class="submit"><button type="submit" class="button button-primary button-large">' . esc_html__( 'Send the link', 'pulse-question' ) . '</button></p></form>';
-		echo '<p id="nav"><a href="' . esc_url( wp_login_url( $to ) ) . '">' . esc_html__( 'Log in with a password', 'pulse-question' ) . '</a></p>';
+		echo '<p id="nav"><a href="' . esc_url( wp_login_url( $to ) ) . '" rel="nofollow">' . esc_html__( 'Log in with a password', 'pulse-question' ) . '</a></p>';
 		login_footer();
 	}
 
