@@ -36,6 +36,7 @@ final class App {
 		Sharing\Share::init();
 		Branding::init();
 		Front\AnswersView::init();
+		Front\LoginLinks::init();
 		Front\Render::init();
 		Front\AdNetworkSources::init();
 		Front\Shortcodes::init();

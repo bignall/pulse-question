@@ -135,11 +135,11 @@ final class AnswersView {
 		$guest = $user <= 0 && Guests::enabled();
 		if ( $user <= 0 && ! $guest ) {
 			$join   = get_option( 'users_can_register' )
-				? ' <a class="pq-button" href="' . esc_url( add_query_arg( 'redirect_to', rawurlencode( (string) $back ), wp_registration_url() ) ) . '">' . esc_html__( 'Join with email', 'pulse-question' ) . '</a>'
+				? ' <a class="pq-button" href="' . esc_url( LoginLinks::registerUrl() ) . '"' . LoginLinks::attrs( (string) $back ) . '>' . esc_html__( 'Join with email', 'pulse-question' ) . '</a>'
 				: '';
-			$google = get_option( 'users_can_register' ) ? \PulseQuestion\Members\GoogleLogin::button( (string) $back ) : '';
+			$google = get_option( 'users_can_register' ) ? \PulseQuestion\Members\GoogleLogin::button( (string) $back, true ) : '';
 			return '<div class="pq-answers__join"><p>' . esc_html__( 'Members can answer, vote and reply. Joining is free.', 'pulse-question' ) . '</p>'
-				. '<p class="pq-answers__join-buttons">' . $google . ( '' !== $google ? ' ' : '' ) . '<a class="pq-button' . ( '' === $google ? ' pq-button--primary' : '' ) . '" href="' . esc_url( wp_login_url( (string) $back ) ) . '">' . esc_html__( 'Log in to answer', 'pulse-question' ) . '</a>' . $join . '</p></div>';
+				. '<p class="pq-answers__join-buttons">' . $google . ( '' !== $google ? ' ' : '' ) . '<a class="pq-button' . ( '' === $google ? ' pq-button--primary' : '' ) . '" href="' . esc_url( LoginLinks::loginUrl() ) . '"' . LoginLinks::attrs( (string) $back ) . '>' . esc_html__( 'Log in to answer', 'pulse-question' ) . '</a>' . $join . '</p></div>';
 		}
 
 		$out = '';
@@ -156,7 +156,7 @@ final class AnswersView {
 		$id   = '' !== $box ? 'pq-answer-box-text' : 'pq-answer-text';
 		$out .= '<form class="pq-answer-form" method="post" action="' . esc_url( site_url( '/wp-comments-post.php' ) ) . '">';
 		if ( $guest ) {
-			$out .= '<p class="pq-answer-form__member">' . esc_html__( 'Already a member?', 'pulse-question' ) . ' <a href="' . esc_url( wp_login_url( (string) $back ) ) . '">' . esc_html__( 'Log in', 'pulse-question' ) . '</a></p>';
+			$out .= '<p class="pq-answer-form__member">' . esc_html__( 'Already a member?', 'pulse-question' ) . ' <a href="' . esc_url( LoginLinks::loginUrl() ) . '"' . LoginLinks::attrs( (string) $back ) . '>' . esc_html__( 'Log in', 'pulse-question' ) . '</a></p>';
 		}
 		$out .= '<label class="pq-answer-form__label" for="' . $id . '">' . esc_html__( 'Your answer:', 'pulse-question' ) . '</label>';
 		if ( '' === $box ) {
@@ -377,7 +377,7 @@ final class AnswersView {
 		$aria  = 'question' === $type ? __( 'Vote for this question', 'pulse-question' ) : __( 'Vote for this answer', 'pulse-question' );
 		if ( $user <= 0 ) {
 			$tip = 'question' === $type ? __( 'Log in to vote for this question', 'pulse-question' ) : __( 'Log in to vote for this answer', 'pulse-question' );
-			return '<a class="pq-vote" href="' . esc_url( wp_login_url( (string) get_permalink() . '#pq-answers' ) ) . '" aria-label="' . esc_attr( $aria ) . '" data-pq-tip="' . esc_attr( $tip ) . '">' . self::heart() . $text . $num . '</a>';
+			return '<a class="pq-vote" href="' . esc_url( LoginLinks::loginUrl() ) . '"' . LoginLinks::attrs( (string) get_permalink() . '#pq-answers' ) . ' aria-label="' . esc_attr( $aria ) . '" data-pq-tip="' . esc_attr( $tip ) . '">' . self::heart() . $text . $num . '</a>';
 		}
 		$voted = $voted ?? Votes::hasVoted( $type, $id, $user );
 		// Hover text before and after voting; the script swaps them when the vote changes.
