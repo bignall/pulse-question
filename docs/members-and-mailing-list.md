@@ -59,6 +59,15 @@ The numbers are on **FluentCRM → Lists** and **Tags**.
 
 With **double opt-in** on (the default), new contacts are *pending* until they click the link in FluentCRM's confirmation email. Only confirmed contacts get mail.
 
+FluentCRM doesn't send that email to someone who is already subscribed, for example through another site that shares the same FluentCRM. If you have your own sign-up form that posts to `wp-login.php?action=register`, tell it where to send them instead of a "check your inbox" page:
+
+```html
+<input type="hidden" name="redirect_to" value="https://example.com/?joined=1">
+<input type="hidden" name="pulse_question_confirmed_to" value="https://example.com/email-confirmed/">
+```
+
+New contacts go to `redirect_to`; already confirmed ones go to `pulse_question_confirmed_to`, which must be a page on the same site.
+
 If a sign-up can't be sent (say the other site is down), it's tried again every hour. **Latest subscriptions** in Settings shows recent results.
 
 ## FluentCRM on another site

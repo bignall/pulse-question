@@ -28,6 +28,12 @@ final class Members {
 	/** Choices waiting for the member to prove their address: list, marketing or both. */
 	public const META_DEFERRED = '_pulse_question_join_deferred';
 
+	/**
+	 * Optional field in a sign-up form: the page to go to, instead of redirect_to, when the member's
+	 * address is already confirmed in FluentCRM and so no confirmation email is coming.
+	 */
+	public const CONFIRMED_FIELD = 'pulse_question_confirmed_to';
+
 	public static function init(): void {
 		add_action( 'register_form', array( self::class, 'signupFields' ) );
 		add_action( 'user_register', array( self::class, 'signedUp' ) );
@@ -135,5 +141,22 @@ final class Members {
 			return; // Guests applies the boxes itself (they may wait for the emailed link).
 		}
 		self::fromForm( $user_id );
+		if ( MailingList::isConfirmed( $user_id ) && '' !== self::confirmedPage() ) {
+			// WordPress has no hook of its own for where a finished sign-up goes.
+			add_filter( 'wp_redirect', array( self::class, 'confirmedRedirect' ) );
+		}
+	}
+
+	/** Where a finished sign-up goes when the address is already confirmed. */
+	public static function confirmedRedirect( string $location ): string {
+		$page = self::confirmedPage();
+		return '' !== $page ? $page : $location;
+	}
+
+	/** The page the sign-up form gave for confirmed members, if it's on this site; '' otherwise. */
+	private static function confirmedPage(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WordPress's own registration form; only picks where to go next.
+		$page = isset( $_POST[ self::CONFIRMED_FIELD ] ) && is_string( $_POST[ self::CONFIRMED_FIELD ] ) ? esc_url_raw( wp_unslash( $_POST[ self::CONFIRMED_FIELD ] ) ) : '';
+		return '' !== $page ? wp_validate_redirect( $page, '' ) : '';
 	}
 }

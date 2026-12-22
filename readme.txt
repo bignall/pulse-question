@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.13.1
+Stable tag: 0.14.0
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -93,6 +93,9 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.14.0 =
+* People whose address is already confirmed in FluentCRM (from another list or site) no longer have to be told to look for a confirmation email that isn't coming. Add a hidden field named pulse_question_confirmed_to to your own sign-up form, with the address of a page on your site, and they go to that page after signing up. Everyone else still goes to the form's redirect_to. Forms without the field work as before.
 
 = 0.13.1 =
 * Fewer "Excluded by 'noindex' tag" reports in Google Search Console. The log-in, sign-up, vote and "Continue with Google" links on question pages now all point to one log-in address with rel="nofollow", instead of a separate wp-login.php?redirect_to=… address for every question. Visitors still come back to the question after logging in or joining, with or without JavaScript. Links on the log-in page are marked nofollow too.
