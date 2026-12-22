@@ -25,6 +25,9 @@ final class MailingList {
 	public const META_PENDING = '_pulse_question_list_pending';
 	public const LOG          = 'pulse_question_list_log';
 
+	/** @var array<int, string> FluentCRM's status for each contact added in this request, by user id. */
+	private static array $statuses = array();
+
 	public static function init(): void {
 		add_action( Daily::CRON_HOOK, array( self::class, 'retry' ), 40 );
 	}
@@ -80,6 +83,14 @@ final class MailingList {
 		return trim( (string) apply_filters( 'pulse_question_signup_site', $name ) );
 	}
 
+	/**
+	 * Whether FluentCRM, asked in this request, said the member is already subscribed. It sends no
+	 * confirmation email then, so they shouldn't be told to look for one.
+	 */
+	public static function isConfirmed( int $user_id ): bool {
+		return 'subscribed' === ( self::$statuses[ $user_id ] ?? '' );
+	}
+
 	public static function subscribe( int $user_id, bool $marketing, bool $list = true ): bool {
 		$provider = self::provider();
 		if ( 'none' === $provider ) {
@@ -89,9 +100,11 @@ final class MailingList {
 		if ( '' === $contact['email'] ) {
 			return false;
 		}
+		unset( self::$statuses[ $user_id ] );
 		$result = 'fluentcrm' === $provider ? self::local( $contact ) : self::remote( $contact );
-		self::log( $user_id, $result );
-		if ( true === $result ) {
+		self::log( $user_id, is_array( $result ) ? '' : $result );
+		if ( is_array( $result ) ) {
+			self::$statuses[ $user_id ] = $result['status'];
 			delete_user_meta( $user_id, self::META_PENDING );
 			return true;
 		}
@@ -103,8 +116,9 @@ final class MailingList {
 	 * FluentCRM on this site.
 	 *
 	 * @param array<string, mixed> $contact Contact.
+	 * @return array{status: string}|string The contact's status now, or what went wrong.
 	 */
-	private static function local( array $contact ): bool|string {
+	private static function local( array $contact ): array|string {
 		if ( ! self::localAvailable() ) {
 			return __( 'FluentCRM isn\'t active on this site.', 'pulse-question' );
 		}
@@ -113,18 +127,20 @@ final class MailingList {
 			if ( $subscriber && 'pending' === ( $subscriber->status ?? '' ) && method_exists( $subscriber, 'sendDoubleOptinEmail' ) ) {
 				$subscriber->sendDoubleOptinEmail();
 			}
-			return $subscriber ? true : __( 'FluentCRM didn\'t add the contact.', 'pulse-question' );
+			return $subscriber ? array( 'status' => (string) ( $subscriber->status ?? '' ) ) : __( 'FluentCRM didn\'t add the contact.', 'pulse-question' );
 		} catch ( \Throwable $e ) {
-			return $e->getMessage();
+			return '' !== $e->getMessage() ? $e->getMessage() : get_class( $e );
 		}
 	}
 
 	/**
-	 * FluentCRM on another site, through its REST API.
+	 * FluentCRM on another site, through its REST API. It answers with the saved contact, whose
+	 * status stays "subscribed" if it was, even though we ask for "pending".
 	 *
 	 * @param array<string, mixed> $contact Contact.
+	 * @return array{status: string}|string The contact's status now ('' if not given), or what went wrong.
 	 */
-	private static function remote( array $contact ): bool|string {
+	private static function remote( array $contact ): array|string {
 		$url  = untrailingslashit( (string) Settings::get( 'list_remote_url' ) );
 		$user = (string) Settings::get( 'list_remote_user' );
 		$pass = (string) Settings::get( 'list_remote_password' );
@@ -156,7 +172,9 @@ final class MailingList {
 		$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 		// Only a FluentCRM answer counts (a 200 page from a site without FluentCRM doesn't).
 		if ( $code >= 200 && $code < 300 && is_array( $body ) && ( isset( $body['contact'] ) || isset( $body['subscriber'] ) || isset( $body['id'] ) ) ) {
-			return true;
+			$saved  = $body['contact'] ?? $body['subscriber'] ?? $body;
+			$status = is_array( $saved ) ? ( $saved['status'] ?? '' ) : '';
+			return array( 'status' => is_string( $status ) ? $status : '' );
 		}
 		if ( $code >= 200 && $code < 300 ) {
 			return __( 'The other site answered, but not like FluentCRM. Check the address and that FluentCRM is active there.', 'pulse-question' );
@@ -197,15 +215,15 @@ final class MailingList {
 		return is_array( $log ) ? array_values( $log ) : array();
 	}
 
-	private static function log( int $user_id, bool|string $result ): void {
+	private static function log( int $user_id, string $error ): void {
 		$log = self::history();
 		array_unshift(
 			$log,
 			array(
 				'time'  => time(),
 				'user'  => $user_id,
-				'ok'    => true === $result,
-				'error' => true === $result ? '' : $result,
+				'ok'    => '' === $error,
+				'error' => $error,
 			)
 		);
 		update_option( self::LOG, array_slice( $log, 0, 20 ), false );
