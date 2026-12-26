@@ -55,8 +55,11 @@ final class QuestionEditor {
 
 	/** The short version: shown on cards, the home page, emails and shares instead of the text. */
 	public static function shortBox( \WP_Post $post ): void {
+		// Not $post->post_excerpt: on the edit screen WordPress has already escaped that one, and
+		// escaping it again would save another layer of &amp;#039; and the like each time.
+		$short = (string) get_post_field( 'post_excerpt', $post->ID, 'raw' );
 		echo '<label class="screen-reader-text" for="excerpt">' . esc_html__( 'Short version', 'pulse-question' ) . '</label>';
-		echo '<textarea rows="3" cols="40" name="excerpt" id="excerpt" style="width:100%">' . esc_textarea( (string) $post->post_excerpt ) . '</textarea>';
+		echo '<textarea rows="3" cols="40" name="excerpt" id="excerpt" style="width:100%">' . esc_textarea( $short ) . '</textarea>';
 		echo '<p class="description">' . esc_html(
 			sprintf(
 				/* translators: %d: number of words. */
