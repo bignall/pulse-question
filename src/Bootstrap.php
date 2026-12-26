@@ -73,7 +73,7 @@ final class Bootstrap {
 			->postTypes( Questions::POST_TYPE )
 			->taxonomies( Questions::TAXONOMY )
 			->flushRewriteRules()
-			->migration( '0.14.1', array( Migrations::class, 'repairShortVersions' ) )
+			->migration( '0.14.2', array( Migrations::class, 'repairShortVersions' ) )
 			->deactivationSurvey()
 			->deleteDataOnUninstall( static fn (): bool => (bool) Settings::get( 'remove_data' ) )
 			->onReady( static fn ( Plugin $plugin ) => App::boot( $plugin ) )

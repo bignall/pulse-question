@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.14.1
+Stable tag: 0.14.2
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -94,7 +94,7 @@ Share images use the Inter font by The Inter Project Authors, under the SIL Open
 
 == Changelog ==
 
-= 0.14.1 =
+= 0.14.2 =
 * Fixed: saving a question turned apostrophes, quotes and & in its short version into codes such as &#039;, with more added each time. Updating also repairs short versions this has already happened to.
 
 = 0.14.0 =

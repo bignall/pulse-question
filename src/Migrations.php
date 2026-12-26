@@ -12,7 +12,7 @@ namespace PulseQuestion;
 final class Migrations {
 
 	/**
-	 * 0.14.1: until then, each save on the edit screen escaped the short version once more, so
+	 * 0.14.2: until 0.14.1, each save on the edit screen escaped the short version once more, so
 	 * "don't" became "don&#039;t", then "don&amp;#039;t". Put the characters back.
 	 */
 	public static function repairShortVersions(): void {
@@ -32,11 +32,12 @@ final class Migrations {
 	}
 
 	/**
-	 * Undo repeated escaping. Only text with something nobody types, such as &#039; or &amp;amp;, is
+	 * Undo repeated escaping, with the apostrophe as &#039; or as &#39;, which is what WordPress
+	 * makes of it when a scheduled job publishes the question. Only text with something nobody types, such as &#039; or &amp;amp;, is
 	 * changed: a single &amp; or &lt; may be meant.
 	 */
 	public static function unescape( string $text ): string {
-		if ( ! preg_match( '/&(amp;)*(#039|quot);|&(amp;)+(amp|lt|gt);/', $text ) ) {
+		if ( ! preg_match( '/&(amp;)*(#0*39|quot);|&(amp;)+(amp|lt|gt);/', $text ) ) {
 			return $text;
 		}
 		for ( $i = 0; $i < 50; $i++ ) {
