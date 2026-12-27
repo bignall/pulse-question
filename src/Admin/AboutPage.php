@@ -97,7 +97,7 @@ final class AboutPage {
 			array( __( 'Answers checked first', 'pulse-question' ), __( 'Claude checks each answer against your guidelines, publishes the good ones and holds anything doubtful for you.', 'pulse-question' ), 'answers-and-moderation' ),
 			array( __( 'An email every day', 'pulse-question' ), __( 'Each new question goes to your mailing list with yesterday\'s top answers, through FluentCRM or the built-in sender.', 'pulse-question' ), 'daily-email' ),
 			array( __( 'Ready to share', 'pulse-question' ), __( 'Every question gets its own share image, and can be posted for you through Zapier, Make, n8n and others.', 'pulse-question' ), 'social-sharing' ),
-			array( __( 'Tips instead of questions', 'pulse-question' ), __( 'Run a daily tip site instead: Claude can write a short title, a one-line version and the full tip.', 'pulse-question' ), 'questions' ),
+			array( __( 'Tips instead of questions', 'pulse-question' ), __( 'Run a daily tip site instead: Claude can write a short title, a short version and the full tip.', 'pulse-question' ), 'questions', 'tips-instead-of-questions' ),
 			array( __( 'Your logo and colours', 'pulse-question' ), __( 'Used on share images, in the email and on your site, which keeps your theme\'s own fonts.', 'pulse-question' ), 'branding-and-design' ),
 		);
 		?>
@@ -110,11 +110,15 @@ final class AboutPage {
 				<?php self::link( self::GUIDE, __( 'All the guides', 'pulse-question' ), 'pq-about__plain' ); ?>
 			</p>
 			<ul class="pq-about__features">
-				<?php foreach ( $features as list( $title, $text, $guide ) ) : ?>
+				<?php foreach ( $features as $feature ) : ?>
+					<?php
+					list( $title, $text, $guide ) = $feature;
+					$anchor                       = isset( $feature[3] ) ? '#' . $feature[3] : '';
+					?>
 					<li>
 						<h3><?php echo esc_html( $title ); ?></h3>
 						<p><?php echo esc_html( $text ); ?></p>
-						<p class="pq-about__more"><?php self::link( self::GUIDE . $guide . '.html', __( 'How it works', 'pulse-question' ), '', $title ); ?></p>
+						<p class="pq-about__more"><?php self::link( self::GUIDE . $guide . '.html' . $anchor, __( 'How it works', 'pulse-question' ), '', $title ); ?></p>
 					</li>
 				<?php endforeach; ?>
 			</ul>

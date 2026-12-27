@@ -27,6 +27,16 @@ A question only appears on the site once it has been asked. Every approved quest
 
 Existing questions with a line or two of background look the same as before.
 
+## Tips instead of questions
+
+Pulse Question can run a daily tip site too. Under **Settings → Claude → What to write**, choose **Tips**. Claude then writes, for each one:
+
+- a **title** that says the tip, with no question mark;
+- a **short version** of a sentence or two, for cards, emails and shares;
+- the **full tip**, two or three short paragraphs ending in a "Try this:" line, shown on the tip's own page.
+
+Say what the tips should be about under **Guidance**. You can write tips yourself with **Add Question with details**, using the title, text and short version. They're queued, approved and published just like questions.
+
 ## Categories
 
 **Categories** (**Questions → Categories**) group past questions. Visitors can browse them, and the past-questions block can show a single category.
