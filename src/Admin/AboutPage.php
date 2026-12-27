@@ -67,6 +67,7 @@ final class AboutPage {
 					<p class="pq-about__actions">
 						<a class="button button-primary" href="<?php echo esc_url( QueuePage::url() ); ?>"><?php esc_html_e( 'Add questions', 'pulse-question' ); ?></a>
 						<a class="button" href="<?php echo esc_url( self::settingsUrl() ); ?>"><?php esc_html_e( 'Open settings', 'pulse-question' ); ?></a>
+						<a class="button" href="<?php echo esc_url( Setup::url() ); ?>"><?php esc_html_e( 'Setup checklist', 'pulse-question' ); ?></a>
 						<?php self::link( self::GUIDE . 'getting-started.html', __( 'Read the guide', 'pulse-question' ), 'button' ); ?>
 					</p>
 				</div>
@@ -125,7 +126,7 @@ final class AboutPage {
 	}
 
 	/** @return list<array{name: string, about: string, url: string, repo: string}> Plugins that link up with this one. */
-	private static function companions(): array {
+	public static function companions(): array {
 		return array(
 			array(
 				'name'  => __( 'Pulse Question Companion', 'pulse-question' ),
@@ -208,7 +209,7 @@ final class AboutPage {
 	 * @param string $main Its main file's name, such as "todo-hub.php", whatever its folder is called.
 	 * @return array{status: string, file: string} "active", "inactive" or "missing", and its plugin file.
 	 */
-	private static function pluginState( string $main ): array {
+	public static function pluginState( string $main ): array {
 		foreach ( array_keys( get_plugins() ) as $file ) {
 			if ( basename( $file ) === $main ) {
 				return array(
@@ -224,12 +225,12 @@ final class AboutPage {
 	}
 
 	/** Its newest release on GitHub, with the zip to download. */
-	private static function releaseUrl( string $repo ): string {
+	public static function releaseUrl( string $repo ): string {
 		return self::GITHUB . $repo . '/releases/latest';
 	}
 
 	/** How to install a downloaded plugin. WordPress can't fetch these itself: they're on GitHub. */
-	private static function howToInstall(): void {
+	public static function howToInstall(): void {
 		if ( ! current_user_can( 'upload_plugins' ) ) {
 			return;
 		}
@@ -244,7 +245,7 @@ final class AboutPage {
 	}
 
 	/** "Activate" for an installed plugin, or "" when this user can't. */
-	private static function activateButton( string $file, string $name, string $css_class ): string {
+	public static function activateButton( string $file, string $name, string $css_class ): string {
 		if ( ! current_user_can( 'activate_plugin', $file ) ) {
 			return '';
 		}
@@ -308,7 +309,7 @@ final class AboutPage {
 	}
 
 	/** "Made with ♥", and the support, guide and plugins links. */
-	private static function madeBy(): void {
+	public static function madeBy(): void {
 		?>
 		<footer class="pq-about__made">
 			<p class="pq-about__love">

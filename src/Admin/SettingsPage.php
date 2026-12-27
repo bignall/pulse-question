@@ -98,11 +98,10 @@ final class SettingsPage {
 		echo '<label><input type="checkbox" name="' . esc_attr( $store->field( $key ) ) . '" value="1" ' . checked( (bool) $store->get( $key ), true, false ) . ' /> ' . esc_html( $label ) . '</label>';
 	}
 
-	/** Above the tabs: results of the buttons, the setup checklist and "Page created". */
+	/** Above the tabs: results of the buttons and "Page created". */
 	public static function notices(): void {
 		self::screen()->before();
 		OutreachSettings::notice();
-		Setup::render();
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		$made = isset( $_GET['pulse_question_page_made'] ) ? absint( $_GET['pulse_question_page_made'] ) : 0;
 		if ( $made ) {

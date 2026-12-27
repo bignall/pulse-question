@@ -121,8 +121,8 @@ final class HelpPage {
 		return array(
 			__( 'Getting started', 'pulse-question' )     => array(
 				__( 'What should I do first?', 'pulse-question' ) => array(
-					/* translators: 1: Queue, 2: link to Settings */
-					sprintf( __( 'Add a few questions in the %1$s, one per line. Then follow the setup checklist at the top of %2$s. It ticks off each step as you finish it.', 'pulse-question' ), $queue, self::to( self::page( SettingsPage::SLUG ), __( 'Settings', 'pulse-question' ) ) ),
+					/* translators: 1: link to the Setup Checklist, 2: Queue */
+					sprintf( __( 'Follow the %1$s. It starts with adding a few questions in the %2$s, and ticks off each step as you finish it.', 'pulse-question' ), self::to( Setup::url(), __( 'Setup Checklist', 'pulse-question' ) ), $queue ),
 				),
 				__( 'How do I show today’s question on my site?', 'pulse-question' ) => array(
 					/* translators: %s: Settings → General */
