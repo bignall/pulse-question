@@ -23,6 +23,8 @@ final class PulseQuestionMembersStub {
 	/** FluentCRM on this site: returns what createOrUpdate() should. */
 	public static ?\Closure $crm = null;
 	public static int $optins = 0;
+	/** The current site's id on a network; 0 for a single site. */
+	public static int $site = 0;
 
 	public static function reset(): void {
 		self::$users  = array();
@@ -30,6 +32,7 @@ final class PulseQuestionMembersStub {
 		self::$added  = array();
 		self::$crm    = null;
 		self::$optins = 0;
+		self::$site   = 0;
 	}
 
 	/** A contact as FluentCRM returns it. */
@@ -51,6 +54,20 @@ if ( ! function_exists( 'FluentCrmApi' ) ) {
 				return ( PulseQuestionMembersStub::$crm )( $data );
 			}
 		};
+	}
+}
+if ( ! function_exists( 'is_multisite' ) ) {
+	function is_multisite(): bool {
+		return PulseQuestionMembersStub::$site > 0;
+	}
+	function get_current_blog_id(): int {
+		return max( 1, PulseQuestionMembersStub::$site );
+	}
+	function is_super_admin( int $id ): bool {
+		return false;
+	}
+	function is_user_member_of_blog( int $id ): bool {
+		return true;
 	}
 }
 if ( ! function_exists( 'get_userdata' ) ) {

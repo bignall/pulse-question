@@ -164,8 +164,11 @@ final class HelpPage {
 			),
 			__( 'Answers and members', 'pulse-question' ) => array(
 				__( 'Why can’t visitors join or answer?', 'pulse-question' ) => array(
-					/* translators: %s: WordPress's Settings → General */
-					sprintf( __( 'In WordPress’s own %s, tick <strong>Anyone can register</strong> and set the new user role to <strong>Subscriber</strong>.', 'pulse-question' ), self::to( admin_url( 'options-general.php' ), __( 'Settings → General', 'pulse-question' ) ) ),
+					is_multisite()
+						/* translators: %s: Network Admin → Settings */
+						? sprintf( __( 'Under %s, choose <strong>User accounts may be registered</strong>. It covers every site on the network.', 'pulse-question' ), self::to( network_admin_url( 'settings.php' ), __( 'Network Admin → Settings', 'pulse-question' ) ) )
+						/* translators: %s: WordPress's Settings → General */
+						: sprintf( __( 'In WordPress’s own %s, tick <strong>Anyone can register</strong> and set the new user role to <strong>Subscriber</strong>.', 'pulse-question' ), self::to( admin_url( 'options-general.php' ), __( 'Settings → General', 'pulse-question' ) ) ),
 					/* translators: %s: Settings → Answers */
 					sprintf( __( 'Then check that answers are turned on under %s.', 'pulse-question' ), $answers ),
 				),

@@ -6,7 +6,7 @@
  * The sign-up form (wp-login.php?action=register) gets a "send me the question of the day" box
  * and a marketing box, both optional and unticked unless a setting ticks them. Members who signed up before
  * (or elsewhere) see the same boxes once, with their first answer. The choice is recorded on the
- * user and passed to MailingList.
+ * user (for this site only, on a multisite network: see SiteMeta) and passed to MailingList.
  *
  * @package PulseQuestion
  */
@@ -40,12 +40,12 @@ final class Members {
 	}
 
 	public static function hasJoined( int $user_id ): bool {
-		return $user_id > 0 && '' !== (string) get_user_meta( $user_id, self::META_JOINED, true );
+		return $user_id > 0 && '' !== SiteMeta::get( $user_id, self::META_JOINED );
 	}
 
 	/** Whether the member has seen the boxes (and so isn't offered them again). */
 	public static function wasAsked( int $user_id ): bool {
-		return self::hasJoined( $user_id ) || '' !== (string) get_user_meta( $user_id, self::META_ASKED, true );
+		return self::hasJoined( $user_id ) || '' !== SiteMeta::get( $user_id, self::META_ASKED );
 	}
 
 	/** Record the member's choice and subscribe them to what they chose. */
@@ -53,10 +53,11 @@ final class Members {
 		if ( $user_id <= 0 ) {
 			return;
 		}
-		update_user_meta( $user_id, self::META_ASKED, current_time( 'mysql', true ) );
-		update_user_meta( $user_id, self::META_MARKETING, $marketing ? 1 : 0 );
+		Registration::addToSite( $user_id );
+		SiteMeta::set( $user_id, self::META_ASKED, current_time( 'mysql', true ) );
+		SiteMeta::set( $user_id, self::META_MARKETING, $marketing ? 1 : 0 );
 		if ( $list ) {
-			update_user_meta( $user_id, self::META_JOINED, current_time( 'mysql', true ) );
+			SiteMeta::set( $user_id, self::META_JOINED, current_time( 'mysql', true ) );
 		}
 		if ( ! $list && ! $marketing ) {
 			return;
@@ -90,9 +91,9 @@ final class Members {
 			self::join( $user_id, false, false );
 			return;
 		}
-		update_user_meta( $user_id, self::META_ASKED, current_time( 'mysql', true ) );
-		update_user_meta( $user_id, self::META_MARKETING, $marketing ? 1 : 0 );
-		update_user_meta( $user_id, self::META_DEFERRED, $list ? ( $marketing ? 'both' : 'list' ) : 'marketing' );
+		SiteMeta::set( $user_id, self::META_ASKED, current_time( 'mysql', true ) );
+		SiteMeta::set( $user_id, self::META_MARKETING, $marketing ? 1 : 0 );
+		SiteMeta::set( $user_id, self::META_DEFERRED, $list ? ( $marketing ? 'both' : 'list' ) : 'marketing' );
 	}
 
 	/** The member used an emailed link: their address is theirs. Deferred choices go through. */
@@ -103,9 +104,9 @@ final class Members {
 		if ( ! self::emailConfirmed( $user_id ) ) {
 			update_user_meta( $user_id, self::META_CONFIRMED, current_time( 'mysql', true ) );
 		}
-		$deferred = (string) get_user_meta( $user_id, self::META_DEFERRED, true );
+		$deferred = SiteMeta::get( $user_id, self::META_DEFERRED );
 		if ( '' !== $deferred ) {
-			delete_user_meta( $user_id, self::META_DEFERRED );
+			SiteMeta::delete( $user_id, self::META_DEFERRED );
 			self::join( $user_id, 'list' !== $deferred, 'marketing' !== $deferred );
 		}
 	}
@@ -136,11 +137,26 @@ final class Members {
 		// phpcs:enable
 	}
 
+	/** The boxes ticked in the submitted form: l (daily email), m (marketing), lm, or '' for none. */
+	public static function postedChoices(): string {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WordPress's own registration form.
+		if ( empty( $_POST['pulse_question_join_offered'] ) ) {
+			return '';
+		}
+		return ( empty( $_POST['pulse_question_join'] ) ? '' : 'l' ) . ( empty( $_POST['pulse_question_marketing'] ) ? '' : 'm' );
+		// phpcs:enable
+	}
+
 	public static function signedUp( int $user_id ): void {
 		if ( Guests::creating() ) {
 			return; // Guests applies the boxes itself (they may wait for the emailed link).
 		}
 		self::fromForm( $user_id );
+		self::goToConfirmedPage( $user_id );
+	}
+
+	/** Send a finished sign-up to the form's page for confirmed members, if FluentCRM says they are one. */
+	public static function goToConfirmedPage( int $user_id ): void {
 		if ( MailingList::isConfirmed( $user_id ) && '' !== self::confirmedPage() ) {
 			// WordPress has no hook of its own for where a finished sign-up goes.
 			add_filter( 'wp_redirect', array( self::class, 'confirmedRedirect' ) );
@@ -154,7 +170,7 @@ final class Members {
 	}
 
 	/** The page the sign-up form gave for confirmed members, if it's on this site; '' otherwise. */
-	private static function confirmedPage(): string {
+	public static function confirmedPage(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WordPress's own registration form; only picks where to go next.
 		$page = isset( $_POST[ self::CONFIRMED_FIELD ] ) && is_string( $_POST[ self::CONFIRMED_FIELD ] ) ? esc_url_raw( wp_unslash( $_POST[ self::CONFIRMED_FIELD ] ) ) : '';
 		return '' !== $page ? wp_validate_redirect( $page, '' ) : '';

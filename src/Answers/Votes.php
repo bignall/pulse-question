@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace PulseQuestion\Answers;
 
+use PulseQuestion\Members\Registration;
 use PulseQuestion\Questions;
 
 final class Votes {
@@ -65,6 +66,7 @@ final class Votes {
 				$wpdb->prepare( 'INSERT IGNORE INTO %i (object_type, object_id, user_id, created_at) VALUES (%s, %d, %d, %s)', $table, $type, $id, $user_id, current_time( 'mysql', true ) )
 			);
 			$voted = true;
+			Registration::addToSite( $user_id );
 		}
 		return array(
 			'voted' => $voted,

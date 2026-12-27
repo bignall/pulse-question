@@ -266,6 +266,7 @@ final class GoogleLogin {
 	public static function member( array $profile ): int|\WP_Error {
 		$found = get_users(
 			array(
+				'blog_id'    => 0, // Anyone on the network, not only this site's members.
 				'meta_key'   => self::META_SUB, // phpcs:ignore WordPress.DB.SlowDBQuery
 				'meta_value' => $profile['sub'], // phpcs:ignore WordPress.DB.SlowDBQuery
 				'number'     => 1,
@@ -273,15 +274,17 @@ final class GoogleLogin {
 			)
 		);
 		if ( $found ) {
+			Registration::addToSite( (int) $found[0] );
 			return (int) $found[0];
 		}
 		$user = get_user_by( 'email', $profile['email'] );
 		if ( $user instanceof \WP_User ) {
 			// Staff accounts keep signing in with their password: a Google account can't take one over.
-			if ( user_can( $user, 'edit_posts' ) ) {
+			if ( EmailLink::isStaff( $user->ID ) ) {
 				return new \WP_Error( 'staff', 'staff' );
 			}
 			update_user_meta( $user->ID, self::META_SUB, $profile['sub'] );
+			Registration::addToSite( $user->ID );
 			return $user->ID;
 		}
 		if ( ! get_option( 'users_can_register' ) ) {

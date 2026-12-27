@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace PulseQuestion\Email;
 
 use PulseQuestion\Members\Members;
+use PulseQuestion\Members\SiteMeta;
 
 final class Builtin {
 
@@ -35,11 +36,12 @@ final class Builtin {
 		return max( 1, (int) apply_filters( 'pulse_question_email_batch_size', 40 ) );
 	}
 
-	/** Members who chose the daily email. */
+	/** Members who chose this site's daily email. */
 	public static function recipientCount(): int {
 		$query = new \WP_User_Query(
 			array(
-				'meta_key'    => Members::META_JOINED, // phpcs:ignore WordPress.DB.SlowDBQuery
+				'blog_id'      => 0, // The key is this site's: count the people batch() emails.
+				'meta_key'     => SiteMeta::key( Members::META_JOINED ), // phpcs:ignore WordPress.DB.SlowDBQuery
 				'meta_compare' => 'EXISTS',
 				'count_total' => true,
 				'number'      => 1,
@@ -150,7 +152,7 @@ final class Builtin {
 		$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
 				"SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s AND user_id > %d ORDER BY user_id ASC LIMIT %d",
-				Members::META_JOINED,
+				SiteMeta::key( Members::META_JOINED ),
 				$last,
 				self::batchSize()
 			)
@@ -196,8 +198,8 @@ final class Builtin {
 		if ( $user_id <= 0 || ! hash_equals( self::key( $user_id ), $key ) ) {
 			wp_die( esc_html__( 'This unsubscribe link isn\'t valid.', 'pulse-question' ), esc_html__( 'Unsubscribe', 'pulse-question' ), array( 'response' => 400 ) );
 		}
-		delete_user_meta( $user_id, Members::META_JOINED );
-		update_user_meta( $user_id, Members::META_ASKED, current_time( 'mysql', true ) );
+		SiteMeta::delete( $user_id, Members::META_JOINED );
+		SiteMeta::set( $user_id, Members::META_ASKED, current_time( 'mysql', true ) );
 		/**
 		 * Fires when a member unsubscribes from the built-in daily email.
 		 *

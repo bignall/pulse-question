@@ -202,11 +202,13 @@ final class Setup {
 				'key'      => 'register',
 				'group'    => $join,
 				'title'    => __( 'Let visitors join', 'pulse-question' ),
-				'text'     => __( 'Members answer, vote and get the daily email. Turn on "Anyone can register", with Subscriber as the new user role.', 'pulse-question' ),
+				'text'     => is_multisite()
+					? __( 'Members answer, vote and get the daily email. In Network Admin → Settings, choose "User accounts may be registered". It covers every site on the network.', 'pulse-question' )
+					: __( 'Members answer, vote and get the daily email. Turn on "Anyone can register", with Subscriber as the new user role.', 'pulse-question' ),
 				'done'     => (bool) get_option( 'users_can_register' ),
 				'optional' => false,
-				'link'     => admin_url( 'options-general.php' ),
-				'action'   => __( 'Open Settings → General', 'pulse-question' ),
+				'link'     => is_multisite() ? network_admin_url( 'settings.php' ) : admin_url( 'options-general.php' ),
+				'action'   => is_multisite() ? __( 'Open Network Settings', 'pulse-question' ) : __( 'Open Settings → General', 'pulse-question' ),
 				'manual'   => __( 'I don’t need this', 'pulse-question' ),
 			),
 			array(

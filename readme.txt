@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.18.0
+Stable tag: 0.19.0
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -33,7 +33,7 @@ Pulse Question asks your visitors one thought-provoking question each day. Membe
 
 1. Upload the plugin and activate it, or install it from the Plugins screen.
 2. Open Questions → Settings and follow the setup checklist at the top.
-3. To let visitors answer, turn on "Anyone can register" (role: Subscriber) under Settings → General.
+3. To let visitors answer, turn on "Anyone can register" (role: Subscriber) under Settings → General. On a multisite network, choose "User accounts may be registered" under Network Admin → Settings instead.
 4. Optional: add an Anthropic API key for questions written by Claude and automatic moderation, and connect FluentCRM for the mailing list.
 
 == Frequently Asked Questions ==
@@ -93,6 +93,12 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.19.0 =
+* Works on multisite networks. One account works on every site, and each site keeps its own mailing list choices: joining or unsubscribing on one site changes nothing on the others, and the built-in daily email goes only to the people who chose that site.
+* On a network, the sign-up page and sign-up forms work on each site instead of sending people to the network's sign-up page. Someone who already has an account on another site gets a link by email to confirm they want to join this one too.
+* On a network, anyone who can edit posts on any of its sites keeps logging in with their password, not with an emailed link.
+* Nothing changes on single sites.
 
 = 0.18.0 =
 * The setup checklist has a page of its own, first in the Questions menu, with a progress bar. Steps are in groups, and ones that aren't for you can be skipped. It leaves the menu when everything is done, or when you hide it, and you can open it again from Help or About. Steps you've already ticked stay ticked, and if you hid the old checklist this one stays hidden too.

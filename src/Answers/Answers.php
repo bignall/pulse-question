@@ -18,6 +18,7 @@ namespace PulseQuestion\Answers;
 
 use PulseQuestion\Members\Guests;
 use PulseQuestion\Members\Members;
+use PulseQuestion\Members\Registration;
 use PulseQuestion\Questions;
 use PulseQuestion\Settings;
 
@@ -103,6 +104,7 @@ final class Answers {
 		if ( $user_id <= 0 ) {
 			return Guests::check( $data );
 		}
+		Registration::addToSite( $user_id );
 		if ( ! Members::wasAsked( $user_id ) ) {
 			Members::fromForm( $user_id );
 		}

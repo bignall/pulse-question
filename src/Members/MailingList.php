@@ -105,10 +105,10 @@ final class MailingList {
 		self::log( $user_id, is_array( $result ) ? '' : $result );
 		if ( is_array( $result ) ) {
 			self::$statuses[ $user_id ] = $result['status'];
-			delete_user_meta( $user_id, self::META_PENDING );
+			SiteMeta::delete( $user_id, self::META_PENDING );
 			return true;
 		}
-		update_user_meta( $user_id, self::META_PENDING, $list ? ( $marketing ? 'marketing' : 'list' ) : 'marketing_only' );
+		SiteMeta::set( $user_id, self::META_PENDING, $list ? ( $marketing ? 'marketing' : 'list' ) : 'marketing_only' );
 		return false;
 	}
 
@@ -198,13 +198,14 @@ final class MailingList {
 		}
 		$users = get_users(
 			array(
-				'meta_key' => self::META_PENDING, // phpcs:ignore WordPress.DB.SlowDBQuery
+				'blog_id'  => 0, // The key is this site's; they may not be a member of it.
+				'meta_key' => SiteMeta::key( self::META_PENDING ), // phpcs:ignore WordPress.DB.SlowDBQuery
 				'number'   => 20,
 				'fields'   => 'ids',
 			)
 		);
 		foreach ( $users as $user_id ) {
-			$pending = (string) get_user_meta( (int) $user_id, self::META_PENDING, true );
+			$pending = SiteMeta::get( (int) $user_id, self::META_PENDING );
 			self::subscribe( (int) $user_id, 'list' !== $pending, 'marketing_only' !== $pending );
 		}
 	}

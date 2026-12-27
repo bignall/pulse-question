@@ -352,9 +352,16 @@ final class SettingsPage {
 			__( 'Signing up', 'pulse-question' ),
 			static function (): void {
 				if ( ! get_option( 'users_can_register' ) ) {
-					echo '<p style="color:#b32d2e">' . wp_kses_post( __( 'Visitors can\'t sign up yet. Turn on <strong>Anyone can register</strong> (as Subscriber) under Settings → General.', 'pulse-question' ) ) . '</p>';
+					echo '<p style="color:#b32d2e">' . wp_kses_post(
+						is_multisite()
+							? __( 'Visitors can\'t sign up yet. In Network Admin → Settings, under Registration Settings, choose <strong>User accounts may be registered</strong>. It covers every site on the network.', 'pulse-question' )
+							: __( 'Visitors can\'t sign up yet. Turn on <strong>Anyone can register</strong> (as Subscriber) under Settings → General.', 'pulse-question' )
+					) . '</p>';
 				} else {
 					echo '<p>' . esc_html__( 'Visitors sign up on the WordPress sign-up page, or by answering with their email (below). Both show the boxes for joining the mailing list (set them under Mailing list), which are optional. Members who signed up earlier see them once, with their first answer.', 'pulse-question' ) . '</p>';
+					if ( is_multisite() ) {
+						echo '<p>' . esc_html__( 'One account works on every site of the network. Mailing list choices don\'t: each member chooses on each site, and gets only the emails of the sites they chose.', 'pulse-question' ) . '</p>';
+					}
 				}
 			}
 		);

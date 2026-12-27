@@ -19,7 +19,11 @@ final class LifecycleTask implements Task {
 
 	public function register( Plugin $plugin ): void {}
 
-	public function activate( Plugin $plugin ): void {}
+	public function activate( Plugin $plugin ): void {
+		if ( false === get_option( 'pulse_question_version' ) ) {
+			Members\SiteMeta::nothingToCopy();
+		}
+	}
 
 	public function deactivate( Plugin $plugin ): void {
 		foreach ( array( Email\DailyEmail::HOOK, Email\Builtin::BATCH_HOOK, Social\Webhook::HOOK ) as $hook ) {
@@ -46,9 +50,11 @@ final class LifecycleTask implements Task {
 			}
 		}
 		// Members stay (they're WordPress users); their Pulse Question details go.
-		foreach ( array( Members\Members::META_JOINED, Members\Members::META_MARKETING, Members\Members::META_ASKED, Members\MailingList::META_PENDING, Members\GoogleLogin::META_SUB ) as $key ) {
+		$keys = Members\SiteMeta::KEYS; // Shared copies from before 0.19.0, and every key on a single site.
+		foreach ( array_merge( $keys, array_map( array( Members\SiteMeta::class, 'key' ), $keys ), array( Members\GoogleLogin::META_SUB ) ) as $key ) {
 			delete_metadata( 'user', 0, $key, '', true );
 		}
+		delete_option( Members\SiteMeta::COPIED );
 		delete_option( 'pulse_question_email_job' );
 		delete_option( 'pulse_question_email_lock' );
 	}

@@ -28,6 +28,7 @@ final class EmailLink {
 	public const LOGIN_TTL   = 20 * MINUTE_IN_SECONDS;
 	public const ANSWER_TTL  = 3 * DAY_IN_SECONDS;
 	public const WELCOME_TTL = 7 * DAY_IN_SECONDS;
+	public const JOIN_TTL    = 3 * DAY_IN_SECONDS;
 
 	/** Emails one address can be sent a day, and one visitor (IP) can cause an hour. */
 	private const MAIL_PER_ADDRESS = 5;
@@ -42,25 +43,49 @@ final class EmailLink {
 		return (bool) Settings::get( 'email_login' );
 	}
 
-	/** Accounts that keep logging in with their password. */
+	/**
+	 * Accounts that keep logging in with their password. On a network, staff of any site: logging
+	 * in to one site logs them in to all.
+	 */
 	public static function isStaff( int $user_id ): bool {
-		return user_can( $user_id, 'edit_posts' );
+		if ( user_can( $user_id, 'edit_posts' ) ) {
+			return true;
+		}
+		if ( ! is_multisite() ) {
+			return false;
+		}
+		foreach ( array_keys( get_blogs_of_user( $user_id, true ) ) as $site_id ) {
+			switch_to_blog( (int) $site_id );
+			$staff = user_can( $user_id, 'edit_posts' );
+			restore_current_blog();
+			if ( $staff ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
 	 * A new link for a member.
 	 *
-	 * @param string $purpose login, answer or welcome.
+	 * @param string $purpose login, answer, welcome or join.
 	 * @param string $to      Where to go afterwards (validated again when used).
 	 * @param int    $answer  For purpose answer: the answer it confirms.
+	 * @param string $choices For purpose join: the mailing list boxes ticked (l, m or lm).
 	 */
-	public static function url( int $user_id, string $purpose, int $ttl, string $to = '', int $answer = 0 ): string {
+	public static function url( int $user_id, string $purpose, int $ttl, string $to = '', int $answer = 0, string $choices = '' ): string {
 		$extra = array( 'p' => $purpose );
 		if ( '' !== $to ) {
 			$extra['r'] = $to;
 		}
 		if ( $answer > 0 ) {
 			$extra['c'] = $answer;
+		}
+		if ( '' !== $choices ) {
+			$extra['j'] = $choices;
+		}
+		if ( is_multisite() ) {
+			$extra['b'] = get_current_blog_id(); // It works on this site only.
 		}
 		[ $token, $record ] = LinkTokens::create( time(), $ttl, $extra );
 		update_user_meta( $user_id, self::META, LinkTokens::add( self::records( $user_id ), $record, time() ) );
@@ -143,7 +168,11 @@ final class EmailLink {
 			self::expired();
 			return;
 		}
-		$label = 'answer' === ( $record['p'] ?? '' ) ? __( 'Confirm my answer', 'pulse-question' ) : __( 'Log me in', 'pulse-question' );
+		$label = match ( $record['p'] ?? '' ) {
+			'answer' => __( 'Confirm my answer', 'pulse-question' ),
+			'join'   => __( 'Confirm my sign-up', 'pulse-question' ),
+			default  => __( 'Log me in', 'pulse-question' ),
+		};
 		login_header( $label );
 		echo '<form method="post" action="' . esc_url( self::address() ) . '">'
 			. '<input type="hidden" name="u" value="' . esc_attr( (string) $user_id ) . '" />'
@@ -159,13 +188,23 @@ final class EmailLink {
 	 */
 	private static function peek( int $user_id, string $token ): ?array {
 		$records = self::records( $user_id );
-		$i       = LinkTokens::find( $records, $token, time() );
+		$i       = self::find( $records, $token );
 		return null === $i ? null : $records[ $i ];
+	}
+
+	/**
+	 * A token's record, if it was made on this site.
+	 *
+	 * @param list<array<string, int|string>> $records The member's records.
+	 */
+	private static function find( array $records, string $token ): ?int {
+		$i = LinkTokens::find( $records, $token, time() );
+		return null !== $i && is_multisite() && get_current_blog_id() !== (int) ( $records[ $i ]['b'] ?? get_main_site_id() ) ? null : $i;
 	}
 
 	private static function useLink( int $user_id, string $token ): void {
 		$records = self::records( $user_id );
-		$i       = LinkTokens::find( $records, $token, time() );
+		$i       = self::find( $records, $token );
 		$user    = get_userdata( $user_id );
 		if ( null === $i || ! $user instanceof \WP_User ) {
 			self::expired();
@@ -175,7 +214,12 @@ final class EmailLink {
 		update_user_meta( $user_id, self::META, LinkTokens::spend( $records, $i, time() ) );
 
 		// The link proves the address: deferred mailing list choices go through now.
+		Registration::addToSite( $user_id );
 		Members::confirmEmail( $user_id );
+		$choices = (string) ( $record['j'] ?? '' );
+		if ( '' !== $choices ) {
+			Members::join( $user_id, str_contains( $choices, 'm' ) || '1' === SiteMeta::get( $user_id, Members::META_MARKETING ), str_contains( $choices, 'l' ) );
+		}
 
 		$to = isset( $record['r'] ) ? wp_validate_redirect( (string) $record['r'], home_url( '/' ) ) : home_url( '/' );
 		if ( 'answer' === ( $record['p'] ?? '' ) && ! empty( $record['c'] ) ) {

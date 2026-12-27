@@ -50,6 +50,7 @@ These two need a logged-in member and an `X-WP-Nonce` header (`wp_rest`):
 - **Questions:** post type `pulse_question`, categories `pulse_question_category`. The statuses are `draft`, `pending`, `pulseq_approved` (queued) and `publish` (asked); post statuses can be at most 20 characters. `_pulse_question_asked` holds each day asked, and `_pulse_question_last_asked` holds the last.
 - **Answers:** comments on questions, with `_pulse_question_votes` (likes), `_pulse_question_check` (the moderation verdict) and `_pulse_question_reports`.
 - **Votes:** the table `{prefix}pulse_question_votes`.
+- **Members' choices:** user meta such as `_pulse_question_joined` (chose the daily email) and `_pulse_question_marketing`. On a multisite network these end in the site's id, such as `_pulse_question_joined_3`; `PulseQuestion\Members\SiteMeta::key()` gives the right one.
 - **Settings:** the option `pulse_question_settings`.
 - **Sharing keys:** the option `pulse_question_share_keys` (each key's label, dates and a hash, never the key itself).
 

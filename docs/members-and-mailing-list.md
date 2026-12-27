@@ -41,6 +41,20 @@ How members are matched:
 
 **In the EU and UK, a pre-ticked box doesn't count as consent.** That's why the boxes start unticked. If you have visitors there, leave **Tick both boxes to begin with** off. Double opt-in (below) helps either way.
 
+## On a multisite network
+
+One account works on every site of the network, so members log in once. People become members of a site when they sign up, answer or vote there.
+
+**Mailing list choices belong to one site.** Someone who asks for the daily email on one site gets only that site's email. They see the boxes again with their first answer on another site. Unsubscribing on one site doesn't touch the others.
+
+Turn on sign-ups in **Network Admin → Settings → Registration Settings** by choosing **User accounts may be registered**. It covers every site. WordPress's own sign-up page (`wp-signup.php`, on the main site) opens too; it makes accounts but doesn't show the mailing list boxes.
+
+- Each site has its own sign-up page, and forms that post to `wp-login.php?action=register` work as on a single site.
+- **An address that already has an account:** we email a link to confirm, valid once for 3 days. It makes them a member of this site and applies the boxes they ticked. With double opt-in on, it counts as the confirmation, so they're added to FluentCRM as subscribed. They then go to `pulse_question_confirmed_to` if your form has it.
+- Anyone who can edit posts on any site of the network keeps logging in with their password.
+- Settings, including the FluentCRM lists and tags, are separate for each site.
+- If you turn a single site into a network, its members' choices are kept for that site.
+
 ## Where members go
 
 Under **Settings → Mailing list → Connection**, choose one:

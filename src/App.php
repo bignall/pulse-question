@@ -25,7 +25,9 @@ final class App {
 		Answers\Answers::init();
 		Answers\Moderator::init();
 		Answers\Actions::init();
+		Members\SiteMeta::init();
 		Members\Members::init();
+		Members\Registration::init();
 		Members\GoogleLogin::init();
 		Members\Guests::init();
 		Members\EmailLink::init();

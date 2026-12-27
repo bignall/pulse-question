@@ -239,7 +239,7 @@ final class Guests {
 				Members::join( $user_id, (bool) $p['marketing'], (bool) $p['list'] );
 			}
 		}
-		self::welcome( $user_id, '' !== $link_to ? $link_to . '#comment-' . $comment_id : '', (bool) get_user_meta( $user_id, Members::META_DEFERRED, true ) );
+		self::welcome( $user_id, '' !== $link_to ? $link_to . '#comment-' . $comment_id : '', '' !== SiteMeta::get( $user_id, Members::META_DEFERRED ) );
 	}
 
 	/** A member for a new address. */
@@ -291,7 +291,7 @@ final class Guests {
 			$body .= "\n\n" . sprintf(
 				/* translators: %s: the set-password link. */
 				__( "Want a password as well? Set one here (this link works for a day):\n%s", 'pulse-question' ),
-				network_site_url( 'wp-login.php?action=rp&key=' . $key . '&login=' . rawurlencode( $user->user_login ), 'login' )
+				site_url( 'wp-login.php?action=rp&key=' . $key . '&login=' . rawurlencode( $user->user_login ), 'login' )
 			);
 		}
 		$body .= "\n\n" . __( 'Any time, the log-in page can email you a new log-in link. If this wasn\'t you, you can ignore this email.', 'pulse-question' );
