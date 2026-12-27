@@ -97,6 +97,7 @@ final class QueuePage {
 		$queue   = Questions::queue();
 		$waiting = Questions::waiting();
 		$warn    = (int) Settings::get( 'low_queue_days' );
+		Pills::prime( array_merge( $queue, $waiting ) );
 		?>
 		<div class="wrap pq-admin">
 			<h1 class="wp-heading-inline"><?php esc_html_e( 'Question Queue', 'pulse-question' ); ?></h1>
@@ -159,6 +160,7 @@ final class QueuePage {
 						<?php foreach ( $waiting as $id ) : ?>
 							<li class="pq-row">
 								<span class="pq-row__title"><?php echo esc_html( get_the_title( $id ) ); ?><?php self::badge( $id ); ?></span>
+								<span class="pq-row__status"><?php Pills::render( $id ); ?></span>
 								<span class="pq-row__actions">
 									<a class="button button-small button-primary" href="<?php echo esc_url( self::actionUrl( 'pulse_question_approve', $id ) ); ?>"><?php esc_html_e( 'Approve', 'pulse-question' ); ?></a>
 									<a href="<?php echo esc_url( (string) get_edit_post_link( $id ) ); ?>"><?php esc_html_e( 'Edit', 'pulse-question' ); ?></a>
@@ -194,6 +196,13 @@ final class QueuePage {
 						<input type="hidden" name="action" value="pulse_question_reorder" />
 						<?php wp_nonce_field( 'pulse_question_reorder' ); ?>
 						<p class="description"><?php esc_html_e( 'Drag to change the order, then save.', 'pulse-question' ); ?></p>
+						<div class="pq-row pq-row--head" aria-hidden="true">
+							<span class="pq-row__handle dashicons"></span>
+							<span class="pq-row__day"><?php esc_html_e( 'Day', 'pulse-question' ); ?></span>
+							<span class="pq-row__title"><?php esc_html_e( 'Question', 'pulse-question' ); ?></span>
+							<span class="pq-row__status"><?php esc_html_e( 'Status', 'pulse-question' ); ?></span>
+							<span class="pq-row__actions"></span>
+						</div>
 						<ol class="pq-list pq-queue">
 							<?php
 							$day = null !== $today ? $today['day'] : Daily::day();
@@ -205,6 +214,7 @@ final class QueuePage {
 									<span class="pq-row__handle dashicons dashicons-menu" aria-hidden="true"></span>
 									<span class="pq-row__day"><?php echo esc_html( wp_date( 'D, M j', ( new \DateTimeImmutable( $when . ' 12:00', wp_timezone() ) )->getTimestamp() ) ); ?></span>
 									<span class="pq-row__title"><?php echo esc_html( get_the_title( $id ) ); ?><?php self::badge( $id ); ?></span>
+									<span class="pq-row__status"><?php Pills::render( $id ); ?></span>
 									<span class="pq-row__actions">
 										<a href="<?php echo esc_url( (string) get_edit_post_link( $id ) ); ?>"><?php esc_html_e( 'Edit', 'pulse-question' ); ?></a>
 										<a href="<?php echo esc_url( self::actionUrl( 'pulse_question_ask_now', $id ) ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Make this today\'s question now?', 'pulse-question' ) ); ?>');"><?php esc_html_e( 'Ask now', 'pulse-question' ); ?></a>

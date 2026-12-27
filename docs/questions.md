@@ -9,6 +9,7 @@
 - **Add questions** one per line. Your own questions go straight into the queue unless you turn off **Settings → General → Approval**.
 - **Waiting for approval** lists questions that need a yes or no (Claude's, by default). You can *Approve*, *Edit* or *Reject* each one, or *Approve all*.
 - **Drag** queued questions to reorder them. Each shows the day it will be asked.
+- **Status** shows what each question has: **Image** (a featured image), **Long** (text), **Short** (its own short version) and **Ad** (an ad made by Ad Network Bridge, which usually happens on the day it's asked). What it doesn't have isn't shown. **All Questions** shows the same.
 - **Ask the next one now** replaces today's question straight away.
 - **Add Question with details** opens the full editor, for longer text, a short version, a category or a featured image.
 

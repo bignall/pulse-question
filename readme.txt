@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.14.2
+Stable tag: 0.15.0
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -93,6 +93,9 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.15.0 =
+* New: the Queue has a Status column, with small pills for what each question has: a featured image (Image), text (Long), its own short version (Short) and an ad made by Ad Network Bridge (Ad). All Questions shows the same pills in its Status column.
 
 = 0.14.2 =
 * Fixed: saving a question turned apostrophes, quotes and & in its short version into codes such as &#039;, with more added each time. Updating also repairs short versions this has already happened to.
