@@ -26,6 +26,7 @@
 | `pulse_question_share_image_colors` | `background`, `text`, `label`, `accent`, `line` |
 | `pulse_question_share_image_logo` | Path to the logo file |
 | `pulse_question_share_image_font` | Path to a TTF or OTF font |
+| `pulse_question_pills` | What a question has, in the Queue and on All Questions: `key => [ label, title ]`; also gets the question's ID |
 | `pulse_question_share_links` | Share links: `key => [ label, url ]` |
 | `pulse_question_social_payload` | The data sent to the social webhook |
 | `pulse_question_signup_site` | The site name sent to FluentCRM as the `signup_site` custom value (default: the site title) |

@@ -1,7 +1,8 @@
 <?php
 /**
  * The question edit screen (classic editor): a Status box (draft, waiting for approval, approved),
- * the days it was asked, and Status and Last asked columns on All Questions.
+ * the days it was asked, and Status (with what it has: image, text, short version, ad) and
+ * Last asked columns on All Questions.
  *
  * @package PulseQuestion
  */
@@ -144,6 +145,7 @@ final class QuestionEditor {
 		} else {
 			esc_html_e( 'Draft', 'pulse-question' );
 		}
+		Pills::render( $id );
 	}
 
 	/**

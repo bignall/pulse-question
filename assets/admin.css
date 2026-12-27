@@ -49,6 +49,25 @@
 	color: #646970;
 	font-size: 12px;
 }
+.pq-row__status {
+	flex: none;
+	width: 180px;
+}
+.pq-row--head {
+	padding-block: 4px;
+	color: #646970;
+	font-size: 12px;
+	font-weight: 600;
+}
+.pq-row--head .pq-row__title {
+	font-size: 12px;
+}
+.pq-row--head .pq-row__actions {
+	width: 90px;
+}
+.pq-queue .pq-row__actions {
+	width: 90px;
+}
 .pq-row__handle {
 	flex: none;
 	color: #8c8f94;
@@ -90,6 +109,12 @@
 	.pq-row__title {
 		flex-basis: calc(100% - 40px);
 	}
+	.pq-row--head {
+		display: none;
+	}
+	.pq-row__status {
+		width: auto;
+	}
 }
 
 .pq-badge {
@@ -103,6 +128,40 @@
 	font-weight: 600;
 	vertical-align: 1px;
 	cursor: help;
+}
+.pq-pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+.column-pulse_question_status .pq-pills {
+	margin-top: 4px;
+}
+.pq-pill {
+	padding: 0 8px;
+	border-radius: 9px;
+	background: #f0f0f1;
+	color: #3c434a;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+	white-space: nowrap;
+}
+.pq-pill--image {
+	background: #e7f7f6;
+	color: #00706a;
+}
+.pq-pill--long {
+	background: #e5f0fa;
+	color: #135e96;
+}
+.pq-pill--short {
+	background: #f1eafa;
+	color: #5b3a8c;
+}
+.pq-pill--ad {
+	background: #fdf0e3;
+	color: #8a4b08;
 }
 .pq-claude-form {
 	display: flex;
