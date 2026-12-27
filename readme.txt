@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.16.0
+Stable tag: 0.17.0
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -93,6 +93,10 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.17.0 =
+* New: Questions → Help answers common questions, with links to the settings each answer is about, and gives you your version details to copy when you ask for help.
+* A thank-you line with this plugin's version is at the bottom of every Pulse Question screen, not only About.
 
 = 0.16.0 =
 * New: an About page, last in the Questions menu. It has the guides, support and free registration, features that are easy to miss, and the free plugins that work with Pulse Question, each with its status and a button to download or activate it.

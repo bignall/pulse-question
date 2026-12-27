@@ -50,7 +50,9 @@ final class App {
 			Admin\SettingsPage::init( $plugin );
 			Admin\Setup::init();
 			Admin\AnswersAdmin::init();
+			Admin\HelpPage::init();
 			Admin\AboutPage::init();
+			Admin\Footer::init();
 		}
 	}
 

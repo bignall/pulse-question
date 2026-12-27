@@ -1,0 +1,24 @@
+/* Questions → Help. */
+.pq-help { max-width: 1200px; }
+.pq-help__lead { max-width: 760px; margin: 12px 0 24px; font-size: 15px; line-height: 1.6; }
+.pq-help__groups { columns: 2; column-gap: 24px; }
+.pq-help__group { margin: 0 0 24px; padding: 22px 24px 12px; border: 1px solid #c3c4c7; border-radius: 8px; background: #fff; break-inside: avoid; }
+.pq-help__group:last-child { margin-bottom: 0; }
+.pq-help h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; line-height: 1.3; }
+.pq-help details { border-top: 1px solid #dcdcde; }
+.pq-help summary { padding: 12px 4px; font-size: 14px; font-weight: 600; line-height: 1.45; cursor: pointer; }
+.pq-help summary:hover { color: var(--wp-admin-theme-color, #2271b1); }
+.pq-help summary:focus-visible { outline: 2px solid var(--wp-admin-theme-color, #2271b1); outline-offset: -2px; border-radius: 4px; }
+.pq-help__answer { padding: 0 4px 6px 20px; }
+.pq-help__answer p { margin: 0 0 10px; font-size: 14px; line-height: 1.6; }
+.pq-help__answer a, .pq-help__answer code { overflow-wrap: anywhere; }
+
+.pq-help__stuck { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin: 24px 0; padding: 24px; border: 1px solid #c3c4c7; border-radius: 8px; background: #fff; scroll-margin-top: 48px; }
+.pq-help__stuck p { font-size: 14px; line-height: 1.6; }
+.pq-help__stuck label { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.pq-help__stuck textarea { width: 100%; font-family: Consolas, Monaco, monospace; font-size: 13px; }
+.pq-help .button { padding-right: 18px; padding-left: 18px; border-radius: 8px; }
+@media (max-width: 960px) {
+	.pq-help__groups { columns: 1; }
+	.pq-help__stuck { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}

@@ -18,18 +18,16 @@ final class AboutPage {
 
 	public const SLUG = 'pulse-question-about';
 
-	private const SITE = 'https://rbcreativesolutions.net/';
+	public const SITE = 'https://rbcreativesolutions.net/';
 
 	private const GITHUB = 'https://github.com/bignall/';
 
-	private const GUIDE = 'https://bignall.github.io/pulse-question/';
+	public const GUIDE = 'https://bignall.github.io/pulse-question/';
 
 	public static function init(): void {
 		// After the other pages, so it's the last in the menu.
 		add_action( 'admin_menu', array( self::class, 'menu' ), 100 );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
-		add_filter( 'admin_footer_text', array( self::class, 'footerText' ), 20 );
-		add_filter( 'update_footer', array( self::class, 'footerVersion' ), 20 );
 	}
 
 	public static function url(): string {
@@ -324,7 +322,8 @@ final class AboutPage {
 				?>
 			</p>
 			<ul>
-				<li><?php self::link( Bootstrap::SUPPORT_URL, __( 'Support', 'pulse-question' ) ); ?></li>
+				<li><a href="<?php echo esc_url( HelpPage::url() ); ?>"><?php esc_html_e( 'Help', 'pulse-question' ); ?></a></li>
+				<li><?php self::link( Bootstrap::SUPPORT_URL, __( 'Support development', 'pulse-question' ) ); ?></li>
 				<li><?php self::link( self::GUIDE, __( 'Guides', 'pulse-question' ) ); ?></li>
 				<li><?php self::link( self::SITE . 'projects/', __( 'Free plugins', 'pulse-question' ) ); ?></li>
 			</ul>
@@ -332,38 +331,13 @@ final class AboutPage {
 		<?php
 	}
 
-	private static function isCurrent(): bool {
-		$screen = get_current_screen();
-		return null !== $screen && Questions::POST_TYPE . '_page_' . self::SLUG === $screen->id;
-	}
-
-	/**
-	 * On this page, a thank-you where WordPress says "Thank you for creating with WordPress". (It
-	 * can ask for a review once the plugin is on WordPress.org.)
-	 *
-	 * @param mixed $text Footer text.
-	 * @return mixed
-	 */
-	public static function footerText( $text ) {
-		return self::isCurrent() ? esc_html__( 'Thank you for using Pulse Question, from RB Creative Solutions!', 'pulse-question' ) : $text;
-	}
-
-	/**
-	 * On this page, this plugin's version where WordPress shows its own.
-	 *
-	 * @param mixed $text Footer text.
-	 * @return mixed
-	 */
-	public static function footerVersion( $text ) {
-		return self::isCurrent() ? esc_html( 'Pulse Question ' . App::version() ) : $text;
-	}
-
 	/** Print a link that opens in a new tab. $about says what it's about, for screen readers. */
 	private static function link( string $url, string $text, string $css_class = '', string $about = '' ): void {
 		echo self::anchor( $url, $text, $css_class, $about ) . ' '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in anchor().
 	}
 
-	private static function anchor( string $url, string $text, string $css_class = '', string $about = '' ): string {
+	/** A link that opens in a new tab. */
+	public static function anchor( string $url, string $text, string $css_class = '', string $about = '' ): string {
 		return sprintf(
 			'<a href="%1$s"%2$s target="_blank" rel="noopener">%3$s<span class="screen-reader-text"> %4$s</span></a>',
 			esc_url( $url ),

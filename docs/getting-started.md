@@ -39,3 +39,7 @@ If [To-do Hub](https://github.com/bignall/todo-hub) is active, Pulse Question ad
 - the daily email or a social post failed.
 
 Turn this off under **Settings → General → To-do list**.
+
+## Getting help
+
+**Questions → Help** answers common questions, with links to the settings each answer is about. If yours isn't there, it tells you where to ask, and has your version details ready to copy.
