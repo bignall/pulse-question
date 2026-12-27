@@ -50,7 +50,12 @@ final class App {
 			Admin\SettingsPage::init( $plugin );
 			Admin\Setup::init();
 			Admin\AnswersAdmin::init();
+			Admin\AboutPage::init();
 		}
+	}
+
+	public static function plugin(): Plugin {
+		return self::$plugin;
 	}
 
 	public static function url( string $path = '' ): string {
