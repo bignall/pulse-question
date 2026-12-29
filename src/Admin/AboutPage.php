@@ -65,7 +65,7 @@ final class AboutPage {
 					</h1>
 					<p class="pq-about__lead"><?php esc_html_e( 'Thank you for choosing Pulse Question! I hope it gives your visitors a reason to come back each day, and gets them talking to you and to each other.', 'pulse-question' ); ?></p>
 					<p class="pq-about__actions">
-						<a class="button button-primary" href="<?php echo esc_url( QueuePage::url() ); ?>"><?php esc_html_e( 'Add questions', 'pulse-question' ); ?></a>
+						<a class="button button-primary" href="<?php echo esc_url( QueuePage::url( array(), QueuePage::TAB_ADD ) ); ?>"><?php esc_html_e( 'Add questions', 'pulse-question' ); ?></a>
 						<a class="button" href="<?php echo esc_url( self::settingsUrl() ); ?>"><?php esc_html_e( 'Open settings', 'pulse-question' ); ?></a>
 						<a class="button" href="<?php echo esc_url( Setup::url() ); ?>"><?php esc_html_e( 'Setup checklist', 'pulse-question' ); ?></a>
 						<?php self::link( self::GUIDE . 'getting-started.html', __( 'Read the guide', 'pulse-question' ), 'button' ); ?>

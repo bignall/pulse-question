@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.19.0
+Stable tag: 0.20.0
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -93,6 +93,12 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.20.0 =
+* The Queue is in tabs: Today, Up next, Waiting for approval, Add questions and Write with Claude. The tabs show how many questions are queued and waiting, with a red mark when the queue is getting low.
+* After you approve, add or reorder questions, the page comes back to the tab with the result.
+* When you change the order, Save order stays in view, and leaving without saving asks first.
+* The setup checklist, the About page and new To-do Hub tasks open the right tab.
 
 = 0.19.0 =
 * Works on multisite networks. One account works on every site, and each site keeps its own mailing list choices: joining or unsubscribing on one site changes nothing on the others, and the built-in daily email goes only to the people who chose that site.

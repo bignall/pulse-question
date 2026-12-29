@@ -82,7 +82,7 @@ final class Todo {
 						'priority' => $low <= 2 ? 'high' : 'normal',
 						'source'   => self::SOURCE,
 						'key'      => self::SOURCE . ':low-queue',
-						'link'     => admin_url( 'edit.php?post_type=' . Questions::POST_TYPE . '&page=pulse-question-queue' ),
+						'link'     => Admin\QueuePage::url( array(), Admin\QueuePage::TAB_ADD ),
 					)
 				);
 			}
@@ -102,7 +102,7 @@ final class Todo {
 						'category' => 'Pulse Question',
 						'source'   => self::SOURCE,
 						'key'      => self::SOURCE . ':approve',
-						'link'     => admin_url( 'edit.php?post_type=' . Questions::POST_TYPE . '&page=pulse-question-queue' ),
+						'link'     => Admin\QueuePage::url( array(), Admin\QueuePage::TAB_WAITING ),
 					)
 				);
 			}

@@ -172,7 +172,7 @@ final class Setup {
 				'text'     => __( 'Type a few in the Queue, one per line. A week’s worth is a good start.', 'pulse-question' ),
 				'done'     => self::hasQuestions(),
 				'optional' => false,
-				'link'     => admin_url( 'edit.php?post_type=' . Questions::POST_TYPE . '&page=pulse-question-queue' ),
+				'link'     => QueuePage::url( array(), QueuePage::TAB_ADD ),
 				'action'   => __( 'Open the Queue', 'pulse-question' ),
 				'manual'   => '',
 			),
