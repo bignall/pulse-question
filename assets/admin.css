@@ -1,24 +1,28 @@
 /* Pulse Question admin. */
-.pq-admin .pq-panel {
-	max-width: 900px;
-	margin: 16px 0;
-	padding: 4px 20px 16px;
-	background: #fff;
-	border: 1px solid #c3c4c7;
-	border-radius: 4px;
+#pq-queue-tabs {
+	max-width: 1000px;
+	margin-top: 16px;
 }
-.pq-admin .pq-panel h2 {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	font-size: 15px;
+#pq-queue-tabs .wpf-tabs__panel {
+	padding-top: 12px;
 }
-.pq-panel--today .pq-panel__question {
-	margin: 0 0 4px;
+/* The library's badge is the page's own grey, so it can't be seen on a tab that isn't open. */
+#pq-queue-tabs .wpf-tabs__tab:not([aria-selected="true"]) .wpf-tabs__badge {
+	background: #dcdcde;
+	color: #2c3338;
+}
+#pq-queue-tabs .notice {
+	margin: 4px 0 12px;
+}
+.pq-intro {
+	margin: 4px 0 12px;
+}
+.pq-today {
+	margin: 8px 0 4px;
 	font-size: 20px;
 	line-height: 1.3;
 }
-.pq-panel--today .pq-panel__question a {
+.pq-today a {
 	text-decoration: none;
 }
 .pq-list {
@@ -90,10 +94,32 @@
 	background: #f6f7f7;
 	border: 1px dashed #c3c4c7;
 }
-.pq-queue--changed + .button {
+/* Save order: at the end of the list, and in view all the time once the order has changed. */
+.pq-savebar {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 0 4px;
+}
+.pq-savebar__note {
+	display: none;
+	color: #50575e;
+}
+.pq-queue--changed + .pq-savebar {
+	position: sticky;
+	bottom: 0;
+	z-index: 2;
+	padding-bottom: 12px;
+	border-top: 1px solid #c3c4c7;
+	background: #fff;
+}
+.pq-queue--changed + .pq-savebar .pq-savebar__note {
+	display: inline;
+}
+.pq-queue--changed + .pq-savebar .button {
 	border-color: #2271b1;
-	color: #2271b1;
-	font-weight: 600;
+	background: #2271b1;
+	color: #fff;
 }
 
 /* The question editor: no publish date or visibility; the Status box decides. */

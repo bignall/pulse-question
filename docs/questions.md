@@ -1,17 +1,20 @@
 # Questions
 
-![The Queue: today's question, adding questions, Claude, and questions waiting for approval](images/queue.png)
+![The Queue: questions in the order they'll be asked, with tabs for today's question, approving, adding and Claude](images/queue.png)
 
 ## The queue
 
-**Questions → Queue** is where you'll spend most of your time.
+**Questions → Queue** is where you'll spend most of your time. It has five tabs:
 
-- **Add questions** one per line. Your own questions go straight into the queue unless you turn off **Settings → General → Approval**.
+- **Today** shows today's question. **Ask the next one now** replaces it straight away.
+- **Up next** lists the questions in the order they'll be asked, each with its day. **Drag** to reorder, then **Save order**. *Ask now* makes a question today's. The number on the tab is how many are left, with a red mark when that's getting low.
 - **Waiting for approval** lists questions that need a yes or no (Claude's, by default). You can *Approve*, *Edit* or *Reject* each one, or *Approve all*.
-- **Drag** queued questions to reorder them. Each shows the day it will be asked.
-- **Status** shows what each question has: **Image** (a featured image), **Long** (text), **Short** (its own short version) and **Ad** (an ad made by Ad Network Bridge, which usually happens on the day it's asked). What it doesn't have isn't shown. **All Questions** shows the same.
-- **Ask the next one now** replaces today's question straight away.
-- **Add Question with details** opens the full editor, for longer text, a short version, a category or a featured image.
+- **Add questions** takes one per line. Your own questions go straight into the queue unless you turn off **Settings → General → Approval**.
+- **Write with Claude** has Claude write some for you.
+
+**Status** shows what each question has: **Image** (a featured image), **Long** (text), **Short** (its own short version) and **Ad** (an ad made by Ad Network Bridge, which usually happens on the day it's asked). What it doesn't have isn't shown. **All Questions** shows the same.
+
+**Add Question with details**, at the top, opens the full editor, for longer text, a short version, a category or a featured image.
 
 ## How a question moves along
 

@@ -1,7 +1,7 @@
 <?php
 /**
- * Questions → Queue: today's question, adding questions (one per line), approving waiting ones,
- * and the queue in order, with the day each will be asked. Drag to reorder.
+ * Questions → Queue, in tabs: today's question, the queue in order, with the day each will be
+ * asked (drag to reorder), approving waiting ones, adding questions (one per line), and Claude.
  *
  * @package PulseQuestion
  */
@@ -17,11 +17,19 @@ use PulseQuestion\Daily;
 use PulseQuestion\Front\Render;
 use PulseQuestion\Questions;
 use PulseQuestion\Settings;
+use PulseQuestion\Vendor\Bignall\WPFoundation\Admin\Tabs;
 use PulseQuestion\Vendor\Bignall\WPFoundation\Plugin;
 
 final class QueuePage {
 
 	public const SLUG = 'pulse-question-queue';
+
+	/** The tabs. Each id is also the tab's #anchor. */
+	public const TAB_TODAY   = 'pq-tab-today';
+	public const TAB_NEXT    = 'pq-tab-next';
+	public const TAB_WAITING = 'pq-tab-waiting';
+	public const TAB_ADD     = 'pq-tab-add';
+	public const TAB_CLAUDE  = 'pq-tab-claude';
 
 	private const ACTIONS = array( 'pulse_question_add', 'pulse_question_approve', 'pulse_question_approve_all', 'pulse_question_reorder', 'pulse_question_ask_now', 'pulse_question_trash', 'pulse_question_claude' );
 
@@ -35,8 +43,14 @@ final class QueuePage {
 		add_filter( 'plugin_action_links_' . $plugin->basename(), array( self::class, 'pluginLinks' ) );
 	}
 
-	public static function url( array $args = array() ): string {
-		return add_query_arg( $args, admin_url( 'edit.php?post_type=' . Questions::POST_TYPE . '&page=' . self::SLUG ) );
+	/**
+	 * The Queue's address.
+	 *
+	 * @param array<string, mixed> $args Query arguments.
+	 * @param string               $tab  Tab to open, one of the TAB_ constants. '' for the first.
+	 */
+	public static function url( array $args = array(), string $tab = '' ): string {
+		return add_query_arg( $args, admin_url( 'edit.php?post_type=' . Questions::POST_TYPE . '&page=' . self::SLUG ) ) . ( '' !== $tab ? '#' . $tab : '' );
 	}
 
 	public static function menu(): void {
@@ -77,7 +91,7 @@ final class QueuePage {
 		}
 		wp_enqueue_style( 'pq-admin', App::url( 'assets/admin.css' ), array(), App::version() );
 		if ( str_ends_with( $hook, self::SLUG ) ) {
-			wp_enqueue_script( 'pulse-question-queue', App::url( 'assets/queue.js' ), array( 'jquery', 'jquery-ui-sortable' ), App::version(), true );
+			wp_enqueue_script( 'pulse-question-queue', App::url( 'assets/queue.js' ), array( 'jquery', 'jquery-ui-sortable', Tabs::enqueue() ), App::version(), true );
 		}
 	}
 
@@ -96,137 +110,220 @@ final class QueuePage {
 		$today   = Daily::current();
 		$queue   = Questions::queue();
 		$waiting = Questions::waiting();
-		$warn    = (int) Settings::get( 'low_queue_days' );
 		Pills::prime( array_merge( $queue, $waiting ) );
 		?>
 		<div class="wrap pq-admin">
 			<h1 class="wp-heading-inline"><?php esc_html_e( 'Question Queue', 'pulse-question' ); ?></h1>
 			<a class="page-title-action" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=' . Questions::POST_TYPE ) ); ?>"><?php esc_html_e( 'Add Question with details', 'pulse-question' ); ?></a>
 			<hr class="wp-header-end" />
-			<?php self::notice(); ?>
-
-			<div class="pq-panel pq-panel--today">
-				<h2><?php esc_html_e( 'Today', 'pulse-question' ); ?></h2>
-				<?php if ( null === $today ) : ?>
-					<p><?php esc_html_e( 'No question yet. Add some below; the first one is asked straight away.', 'pulse-question' ); ?></p>
-				<?php else : ?>
-					<p class="pq-panel__question"><a href="<?php echo esc_url( (string) get_permalink( $today['id'] ) ); ?>"><?php echo esc_html( get_the_title( $today['id'] ) ); ?></a></p>
-					<p class="description">
-						<?php
-						echo esc_html( Render::dayLabel( $today['day'] ) );
-						if ( $today['reused'] ) {
-							echo ' · ' . esc_html__( 'asked again, because the queue was empty', 'pulse-question' );
-						}
-						?>
-					</p>
-					<p><a class="button" href="<?php echo esc_url( self::actionUrl( 'pulse_question_ask_now' ) ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Replace today\'s question with the next one in the queue?', 'pulse-question' ) ); ?>');"><?php esc_html_e( 'Ask the next one now', 'pulse-question' ); ?></a></p>
-				<?php endif; ?>
-			</div>
-
-			<div class="pq-panel">
-				<h2><?php esc_html_e( 'Add questions', 'pulse-question' ); ?></h2>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<input type="hidden" name="action" value="pulse_question_add" />
-					<?php wp_nonce_field( 'pulse_question_add' ); ?>
-					<label class="screen-reader-text" for="pq-new"><?php esc_html_e( 'Questions, one per line', 'pulse-question' ); ?></label>
-					<textarea id="pq-new" name="questions" rows="4" class="large-text" placeholder="<?php esc_attr_e( 'One question per line', 'pulse-question' ); ?>"></textarea>
-					<p>
-						<?php submit_button( __( 'Add to the queue', 'pulse-question' ), 'primary', 'submit', false ); ?>
-						<span class="description">
-							<?php
-							echo esc_html(
-								Settings::get( 'approve_mine' )
-									? __( 'They go straight into the queue, at the end.', 'pulse-question' )
-									: __( 'They wait for approval first (see Settings).', 'pulse-question' )
-							);
-							?>
-						</span>
-					</p>
-				</form>
-			</div>
-
-			<?php self::claudePanel(); ?>
-
-			<?php if ( $waiting ) : ?>
-				<div class="pq-panel">
-					<h2>
-						<?php
-						/* translators: %s: number of entries. */
-						echo esc_html( sprintf( __( 'Waiting for approval (%s)', 'pulse-question' ), number_format_i18n( count( $waiting ) ) ) );
-						?>
-						<a class="button button-small" href="<?php echo esc_url( self::actionUrl( 'pulse_question_approve_all' ) ); ?>"><?php esc_html_e( 'Approve all', 'pulse-question' ); ?></a>
-					</h2>
-					<ul class="pq-list">
-						<?php foreach ( $waiting as $id ) : ?>
-							<li class="pq-row">
-								<span class="pq-row__title"><?php echo esc_html( get_the_title( $id ) ); ?><?php self::badge( $id ); ?></span>
-								<span class="pq-row__status"><?php Pills::render( $id ); ?></span>
-								<span class="pq-row__actions">
-									<a class="button button-small button-primary" href="<?php echo esc_url( self::actionUrl( 'pulse_question_approve', $id ) ); ?>"><?php esc_html_e( 'Approve', 'pulse-question' ); ?></a>
-									<a href="<?php echo esc_url( (string) get_edit_post_link( $id ) ); ?>"><?php esc_html_e( 'Edit', 'pulse-question' ); ?></a>
-									<a class="pq-delete" href="<?php echo esc_url( self::actionUrl( 'pulse_question_trash', $id ) ); ?>"><?php esc_html_e( 'Reject', 'pulse-question' ); ?></a>
-								</span>
-							</li>
-						<?php endforeach; ?>
-					</ul>
-				</div>
-			<?php endif; ?>
-
-			<div class="pq-panel">
-				<h2>
-					<?php
-					/* translators: %s: number of entries. */
-					echo esc_html( sprintf( _n( 'Up next: %s question', 'Up next: %s questions', count( $queue ), 'pulse-question' ), number_format_i18n( count( $queue ) ) ) );
-					?>
-				</h2>
-				<?php if ( $warn > 0 && count( $queue ) < $warn ) : ?>
-					<div class="notice notice-warning inline"><p>
-						<?php
-						echo esc_html(
-							$queue
-								/* translators: %s: number of days. */
-								? sprintf( _n( 'Only %s day of questions left.', 'Only %s days of questions left.', count( $queue ), 'pulse-question' ), number_format_i18n( count( $queue ) ) )
-								: __( 'The queue is empty, so questions already asked will be asked again, longest ago first.', 'pulse-question' )
-						);
-						?>
-					</p></div>
-				<?php endif; ?>
-				<?php if ( $queue ) : ?>
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-						<input type="hidden" name="action" value="pulse_question_reorder" />
-						<?php wp_nonce_field( 'pulse_question_reorder' ); ?>
-						<p class="description"><?php esc_html_e( 'Drag to change the order, then save.', 'pulse-question' ); ?></p>
-						<div class="pq-row pq-row--head" aria-hidden="true">
-							<span class="pq-row__handle dashicons"></span>
-							<span class="pq-row__day"><?php esc_html_e( 'Day', 'pulse-question' ); ?></span>
-							<span class="pq-row__title"><?php esc_html_e( 'Question', 'pulse-question' ); ?></span>
-							<span class="pq-row__status"><?php esc_html_e( 'Status', 'pulse-question' ); ?></span>
-							<span class="pq-row__actions"></span>
-						</div>
-						<ol class="pq-list pq-queue">
-							<?php
-							$day = null !== $today ? $today['day'] : Daily::day();
-							foreach ( $queue as $i => $id ) :
-								$when = ( new \DateTimeImmutable( $day, wp_timezone() ) )->modify( '+' . ( $i + ( null !== $today ? 1 : 0 ) ) . ' days' )->format( 'Y-m-d' );
-								?>
-								<li class="pq-row" data-id="<?php echo esc_attr( (string) $id ); ?>">
-									<input type="hidden" name="order[]" value="<?php echo esc_attr( (string) $id ); ?>" />
-									<span class="pq-row__handle dashicons dashicons-menu" aria-hidden="true"></span>
-									<span class="pq-row__day"><?php echo esc_html( wp_date( 'D, M j', ( new \DateTimeImmutable( $when . ' 12:00', wp_timezone() ) )->getTimestamp() ) ); ?></span>
-									<span class="pq-row__title"><?php echo esc_html( get_the_title( $id ) ); ?><?php self::badge( $id ); ?></span>
-									<span class="pq-row__status"><?php Pills::render( $id ); ?></span>
-									<span class="pq-row__actions">
-										<a href="<?php echo esc_url( (string) get_edit_post_link( $id ) ); ?>"><?php esc_html_e( 'Edit', 'pulse-question' ); ?></a>
-										<a href="<?php echo esc_url( self::actionUrl( 'pulse_question_ask_now', $id ) ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Make this today\'s question now?', 'pulse-question' ) ); ?>');"><?php esc_html_e( 'Ask now', 'pulse-question' ); ?></a>
-									</span>
-								</li>
-							<?php endforeach; ?>
-						</ol>
-						<?php submit_button( __( 'Save order', 'pulse-question' ), 'secondary', 'submit', false ); ?>
-					</form>
-				<?php endif; ?>
-			</div>
+			<?php
+			( new Tabs( 'pq-queue-tabs', __( 'Queue sections', 'pulse-question' ) ) )
+				->tab(
+					self::TAB_TODAY,
+					__( 'Today', 'pulse-question' ),
+					static function () use ( $today ): void {
+						self::notice( self::TAB_TODAY );
+						self::todayPanel( $today );
+					}
+				)
+				->tab(
+					self::TAB_NEXT,
+					__( 'Up next', 'pulse-question' ),
+					static function () use ( $today, $queue ): void {
+						self::notice( self::TAB_NEXT );
+						self::nextPanel( $today, $queue );
+					},
+					badge: number_format_i18n( count( $queue ) ),
+					attention: self::isLow( count( $queue ) )
+				)
+				->tab(
+					self::TAB_WAITING,
+					__( 'Waiting for approval', 'pulse-question' ),
+					static function () use ( $waiting ): void {
+						self::notice( self::TAB_WAITING );
+						self::waitingPanel( $waiting );
+					},
+					badge: $waiting ? number_format_i18n( count( $waiting ) ) : ''
+				)
+				->tab(
+					self::TAB_ADD,
+					__( 'Add questions', 'pulse-question' ),
+					static function (): void {
+						self::notice( self::TAB_ADD );
+						self::addPanel();
+					}
+				)
+				->tab(
+					self::TAB_CLAUDE,
+					__( 'Write with Claude', 'pulse-question' ),
+					static function (): void {
+						self::notice( self::TAB_CLAUDE );
+						self::claudePanel();
+					}
+				)
+				->render();
+			?>
 		</div>
+		<?php
+	}
+
+	/** Whether the queue is shorter than the warning set in Settings. */
+	private static function isLow( int $count ): bool {
+		$warn = (int) Settings::get( 'low_queue_days' );
+		return $warn > 0 && $count < $warn;
+	}
+
+	/** A day as "Sun, Dec 27". */
+	private static function shortDay( string $day ): string {
+		return (string) wp_date( 'D, M j', ( new \DateTimeImmutable( $day . ' 12:00', wp_timezone() ) )->getTimestamp() );
+	}
+
+	/**
+	 * The Up next tab: the queue in order.
+	 *
+	 * @param array{id: int, day: string, reused: bool}|null $today Today's question.
+	 * @param list<int>                                      $queue The queue.
+	 */
+	private static function nextPanel( ?array $today, array $queue ): void {
+		if ( self::isLow( count( $queue ) ) ) :
+			?>
+			<div class="notice notice-warning inline"><p>
+				<?php
+				echo esc_html(
+					$queue
+						/* translators: %s: number of days. */
+						? sprintf( _n( 'Only %s day of questions left.', 'Only %s days of questions left.', count( $queue ), 'pulse-question' ), number_format_i18n( count( $queue ) ) )
+						: __( 'The queue is empty, so questions already asked will be asked again, longest ago first.', 'pulse-question' )
+				);
+				?>
+				<a href="#<?php echo esc_attr( self::TAB_ADD ); ?>"><?php esc_html_e( 'Add questions', 'pulse-question' ); ?></a>
+			</p></div>
+			<?php
+		elseif ( ! $queue ) :
+			?>
+			<p><?php esc_html_e( 'The queue is empty.', 'pulse-question' ); ?> <a href="#<?php echo esc_attr( self::TAB_ADD ); ?>"><?php esc_html_e( 'Add questions', 'pulse-question' ); ?></a></p>
+			<?php
+		endif;
+		if ( ! $queue ) {
+			return;
+		}
+		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="pulse_question_reorder" />
+			<?php wp_nonce_field( 'pulse_question_reorder' ); ?>
+			<p class="description pq-intro"><?php esc_html_e( 'Drag to change the order, then save.', 'pulse-question' ); ?></p>
+			<div class="pq-row pq-row--head" aria-hidden="true">
+				<span class="pq-row__handle dashicons"></span>
+				<span class="pq-row__day"><?php esc_html_e( 'Day', 'pulse-question' ); ?></span>
+				<span class="pq-row__title"><?php esc_html_e( 'Question', 'pulse-question' ); ?></span>
+				<span class="pq-row__status"><?php esc_html_e( 'Status', 'pulse-question' ); ?></span>
+				<span class="pq-row__actions"></span>
+			</div>
+			<ol class="pq-list pq-queue">
+				<?php
+				$day = null !== $today ? $today['day'] : Daily::day();
+				foreach ( $queue as $i => $id ) :
+					$when = ( new \DateTimeImmutable( $day, wp_timezone() ) )->modify( '+' . ( $i + ( null !== $today ? 1 : 0 ) ) . ' days' )->format( 'Y-m-d' );
+					?>
+					<li class="pq-row" data-id="<?php echo esc_attr( (string) $id ); ?>">
+						<input type="hidden" name="order[]" value="<?php echo esc_attr( (string) $id ); ?>" />
+						<span class="pq-row__handle dashicons dashicons-menu" aria-hidden="true"></span>
+						<span class="pq-row__day"><?php echo esc_html( self::shortDay( $when ) ); ?></span>
+						<span class="pq-row__title"><?php echo esc_html( get_the_title( $id ) ); ?><?php self::badge( $id ); ?></span>
+						<span class="pq-row__status"><?php Pills::render( $id ); ?></span>
+						<span class="pq-row__actions">
+							<a href="<?php echo esc_url( (string) get_edit_post_link( $id ) ); ?>"><?php esc_html_e( 'Edit', 'pulse-question' ); ?></a>
+							<a href="<?php echo esc_url( self::actionUrl( 'pulse_question_ask_now', $id ) ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Make this today\'s question now?', 'pulse-question' ) ); ?>');"><?php esc_html_e( 'Ask now', 'pulse-question' ); ?></a>
+						</span>
+					</li>
+				<?php endforeach; ?>
+			</ol>
+			<div class="pq-savebar">
+				<?php submit_button( __( 'Save order', 'pulse-question' ), 'secondary', 'submit', false ); ?>
+				<span class="pq-savebar__note"><?php esc_html_e( 'The new order isn\'t saved yet.', 'pulse-question' ); ?></span>
+			</div>
+		</form>
+		<?php
+	}
+
+	/**
+	 * The Waiting for approval tab.
+	 *
+	 * @param list<int> $waiting Questions waiting.
+	 */
+	private static function waitingPanel( array $waiting ): void {
+		if ( ! $waiting ) {
+			echo '<p>' . esc_html__( 'Nothing is waiting for approval.', 'pulse-question' ) . '</p>';
+			return;
+		}
+		?>
+		<p class="pq-intro"><a class="button" href="<?php echo esc_url( self::actionUrl( 'pulse_question_approve_all' ) ); ?>"><?php esc_html_e( 'Approve all', 'pulse-question' ); ?></a></p>
+		<ul class="pq-list">
+			<?php foreach ( $waiting as $id ) : ?>
+				<li class="pq-row">
+					<span class="pq-row__title"><?php echo esc_html( get_the_title( $id ) ); ?><?php self::badge( $id ); ?></span>
+					<span class="pq-row__status"><?php Pills::render( $id ); ?></span>
+					<span class="pq-row__actions">
+						<a class="button button-small button-primary" href="<?php echo esc_url( self::actionUrl( 'pulse_question_approve', $id ) ); ?>"><?php esc_html_e( 'Approve', 'pulse-question' ); ?></a>
+						<a href="<?php echo esc_url( (string) get_edit_post_link( $id ) ); ?>"><?php esc_html_e( 'Edit', 'pulse-question' ); ?></a>
+						<a class="pq-delete" href="<?php echo esc_url( self::actionUrl( 'pulse_question_trash', $id ) ); ?>"><?php esc_html_e( 'Reject', 'pulse-question' ); ?></a>
+					</span>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+		<?php
+	}
+
+	/** The Add questions tab. */
+	private static function addPanel(): void {
+		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="pulse_question_add" />
+			<?php wp_nonce_field( 'pulse_question_add' ); ?>
+			<p class="pq-intro"><label for="pq-new"><?php esc_html_e( 'Questions, one per line', 'pulse-question' ); ?></label></p>
+			<textarea id="pq-new" name="questions" rows="8" class="large-text"></textarea>
+			<p>
+				<?php submit_button( __( 'Add to the queue', 'pulse-question' ), 'primary', 'submit', false ); ?>
+				<span class="description">
+					<?php
+					echo esc_html(
+						Settings::get( 'approve_mine' )
+							? __( 'They go straight into the queue, at the end.', 'pulse-question' )
+							: __( 'They wait for approval first (see Settings).', 'pulse-question' )
+					);
+					?>
+				</span>
+			</p>
+		</form>
+		<?php
+	}
+
+	/**
+	 * The Today tab.
+	 *
+	 * @param array{id: int, day: string, reused: bool}|null $today Today's question.
+	 */
+	private static function todayPanel( ?array $today ): void {
+		if ( null === $today ) :
+			?>
+			<p>
+				<?php esc_html_e( 'No question yet. The first one you add is asked straight away.', 'pulse-question' ); ?>
+				<a href="#<?php echo esc_attr( self::TAB_ADD ); ?>"><?php esc_html_e( 'Add questions', 'pulse-question' ); ?></a>
+			</p>
+			<?php
+			return;
+		endif;
+		?>
+		<p class="pq-today"><a href="<?php echo esc_url( (string) get_permalink( $today['id'] ) ); ?>"><?php echo esc_html( get_the_title( $today['id'] ) ); ?></a></p>
+		<p class="description">
+			<?php
+			echo esc_html( Render::dayLabel( $today['day'] ) );
+			if ( $today['reused'] ) {
+				echo ' · ' . esc_html__( 'asked again, because the queue was empty', 'pulse-question' );
+			}
+			?>
+		</p>
+		<p><a class="button" href="<?php echo esc_url( self::actionUrl( 'pulse_question_ask_now' ) ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Replace today\'s question with the next one in the queue?', 'pulse-question' ) ); ?>');"><?php esc_html_e( 'Ask the next one now', 'pulse-question' ); ?></a></p>
 		<?php
 	}
 
@@ -238,50 +335,58 @@ final class QueuePage {
 		}
 	}
 
+	/** The Write with Claude tab. */
 	private static function claudePanel(): void {
 		?>
-		<div class="pq-panel">
-			<h2><?php esc_html_e( 'Write with Claude', 'pulse-question' ); ?></h2>
-			<?php if ( ! Generator::isConfigured() ) : ?>
-				<p>
-					<?php esc_html_e( 'Add an Anthropic API key in Settings and Claude can write entries for you, on demand or whenever the queue gets short.', 'pulse-question' ); ?>
-					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . Questions::POST_TYPE . '&page=' . SettingsPage::SLUG ) ); ?>"><?php esc_html_e( 'Settings', 'pulse-question' ); ?></a>
-				</p>
-			<?php else : ?>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="pq-claude-form" onsubmit="this.querySelector('[type=submit]').disabled=true;this.querySelector('.spinner').classList.add('is-active');">
-					<input type="hidden" name="action" value="pulse_question_claude" />
-					<?php wp_nonce_field( 'pulse_question_claude' ); ?>
-					<label><?php esc_html_e( 'How many', 'pulse-question' ); ?>
-						<input type="number" name="count" min="1" max="30" class="small-text" value="<?php echo esc_attr( (string) Settings::get( 'claude_batch' ) ); ?>" /></label>
-					<label><?php esc_html_e( 'Theme (optional)', 'pulse-question' ); ?>
-						<input type="text" name="theme" class="regular-text" placeholder="<?php esc_attr_e( 'e.g. winter, food and family, the future', 'pulse-question' ); ?>" /></label>
-					<?php submit_button( __( 'Write entries', 'pulse-question' ), 'secondary', 'submit', false ); ?>
-					<span class="spinner" style="float:none"></span>
-				</form>
-				<p class="description">
-					<?php
-					echo esc_html(
-						Settings::get( 'claude_auto_approve' )
-							? __( 'They go straight into the queue (approval is off for Claude\'s entries in Settings). It takes up to a minute or two.', 'pulse-question' )
-							: __( 'They wait for your approval below. It takes up to a minute or two.', 'pulse-question' )
+		<?php if ( ! Generator::isConfigured() ) : ?>
+			<p>
+				<?php esc_html_e( 'Add an Anthropic API key in Settings and Claude can write entries for you, on demand or whenever the queue gets short.', 'pulse-question' ); ?>
+				<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . Questions::POST_TYPE . '&page=' . SettingsPage::SLUG ) ); ?>"><?php esc_html_e( 'Settings', 'pulse-question' ); ?></a>
+			</p>
+		<?php else : ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="pq-claude-form" onsubmit="this.querySelector('[type=submit]').disabled=true;this.querySelector('.spinner').classList.add('is-active');">
+				<input type="hidden" name="action" value="pulse_question_claude" />
+				<?php wp_nonce_field( 'pulse_question_claude' ); ?>
+				<label><?php esc_html_e( 'How many', 'pulse-question' ); ?>
+					<input type="number" name="count" min="1" max="30" class="small-text" value="<?php echo esc_attr( (string) Settings::get( 'claude_batch' ) ); ?>" /></label>
+				<label><?php esc_html_e( 'Theme (optional)', 'pulse-question' ); ?>
+					<input type="text" name="theme" class="regular-text" placeholder="<?php esc_attr_e( 'e.g. winter, food and family, the future', 'pulse-question' ); ?>" /></label>
+				<?php submit_button( __( 'Write entries', 'pulse-question' ), 'secondary', 'submit', false ); ?>
+				<span class="spinner" style="float:none"></span>
+			</form>
+			<p class="description">
+				<?php
+				echo esc_html(
+					Settings::get( 'claude_auto_approve' )
+						? __( 'They go straight into the queue (approval is off for Claude\'s entries in Settings). It takes up to a minute or two.', 'pulse-question' )
+						: __( 'They wait for your approval first. It takes up to a minute or two.', 'pulse-question' )
+				);
+				if ( TopUp::enabled() ) {
+					echo ' ' . esc_html(
+						sprintf(
+							/* translators: %s: number of days. */
+							__( 'Automatic top-up is on: Claude writes more when fewer than %s days are in hand.', 'pulse-question' ),
+							number_format_i18n( (int) Settings::get( 'claude_target_days' ) )
+						)
 					);
-					if ( TopUp::enabled() ) {
-						echo ' ' . esc_html(
-							sprintf(
-								/* translators: %s: number of days. */
-								__( 'Automatic top-up is on: Claude writes more when fewer than %s days are in hand.', 'pulse-question' ),
-								number_format_i18n( (int) Settings::get( 'claude_target_days' ) )
-							)
-						);
-					}
-					?>
-				</p>
-			<?php endif; ?>
-		</div>
+				}
+				?>
+			</p>
+		<?php endif; ?>
 		<?php
 	}
 
-	private static function notice(): void {
+	/**
+	 * What the last action did, in the tab the page came back to. The page scrolls to the tabs, so
+	 * at the top of the screen it could be out of sight.
+	 *
+	 * @param string $tab The tab being printed.
+	 */
+	private static function notice( string $tab ): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		if ( ( isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '' ) !== $tab ) {
+			return;
+		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		$msg   = isset( $_GET['pulse_question_msg'] ) ? sanitize_key( $_GET['pulse_question_msg'] ) : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
@@ -299,7 +404,7 @@ final class QueuePage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		$skipped = isset( $_GET['s'] ) ? absint( $_GET['s'] ) : 0;
 		if ( 'claude' === $msg && 0 === $count ) {
-			echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html(
+			echo '<div class="notice notice-warning inline is-dismissible"><p>' . esc_html(
 				$skipped
 					/* translators: %s: number of entries. */
 					? sprintf( _n( 'Claude\'s %s entry was a repeat of one you already have, so nothing was added. Try a theme.', 'Claude\'s %s entries were all repeats of ones you already have, so nothing was added. Try a theme.', $skipped, 'pulse-question' ), number_format_i18n( $skipped ) )
@@ -321,11 +426,11 @@ final class QueuePage {
 		if ( 'claude_error' === $msg ) {
 			$error = (string) get_transient( 'pulse_question_claude_error_' . get_current_user_id() );
 			delete_transient( 'pulse_question_claude_error_' . get_current_user_id() );
-			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( '' !== $error ? $error : __( 'Writing entries failed.', 'pulse-question' ) ) . '</p></div>';
+			echo '<div class="notice notice-error inline is-dismissible"><p>' . esc_html( '' !== $error ? $error : __( 'Writing entries failed.', 'pulse-question' ) ) . '</p></div>';
 			return;
 		}
 		if ( isset( $texts[ $msg ] ) ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $texts[ $msg ] ) . '</p></div>';
+			echo '<div class="notice notice-success inline is-dismissible"><p>' . esc_html( $texts[ $msg ] ) . '</p></div>';
 		}
 	}
 
@@ -338,6 +443,7 @@ final class QueuePage {
 		check_admin_referer( $action . ( $id ? '_' . $id : '' ) );
 
 		$args = array( 'pulse_question_msg' => 'none' );
+		$tab  = self::TAB_NEXT;
 		switch ( $action ) {
 			case 'pulse_question_add':
 				$lines  = preg_split( '/\R/', (string) wp_unslash( $_POST['questions'] ?? '' ) ) ?: array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per line in Questions::add().
@@ -352,8 +458,14 @@ final class QueuePage {
 					'pulse_question_msg' => $n ? 'added' : 'none',
 					'n'      => $n,
 				);
+				if ( ! $n ) {
+					$tab = self::TAB_ADD;
+				} elseif ( 'pending' === $status ) {
+					$tab = self::TAB_WAITING;
+				}
 				break;
 			case 'pulse_question_approve':
+				$tab  = self::TAB_WAITING;
 				$args = array(
 					'pulse_question_msg' => Questions::approve( $id ) ? 'approved' : 'none',
 					'n'      => 1,
@@ -374,6 +486,7 @@ final class QueuePage {
 				$args = array( 'pulse_question_msg' => 'reordered' );
 				break;
 			case 'pulse_question_ask_now':
+				$tab  = self::TAB_TODAY;
 				$args = array( 'pulse_question_msg' => null !== Daily::askNow( $id ) ? 'asked' : 'none' );
 				break;
 			case 'pulse_question_claude':
@@ -381,19 +494,26 @@ final class QueuePage {
 				if ( is_wp_error( $result ) ) {
 					set_transient( 'pulse_question_claude_error_' . get_current_user_id(), $result->get_error_message(), 5 * MINUTE_IN_SECONDS );
 					$args = array( 'pulse_question_msg' => 'claude_error' );
+					$tab  = self::TAB_CLAUDE;
 				} else {
 					$args = array(
 						'pulse_question_msg' => 'claude',
 						'n'      => count( $result['added'] ),
 						's'      => $result['skipped'],
 					);
+					if ( ! $result['added'] ) {
+						$tab = self::TAB_CLAUDE;
+					} elseif ( ! Settings::get( 'claude_auto_approve' ) ) {
+						$tab = self::TAB_WAITING;
+					}
 				}
 				break;
 			case 'pulse_question_trash':
+				$tab  = self::TAB_WAITING;
 				$args = array( 'pulse_question_msg' => $id && get_post_type( $id ) === Questions::POST_TYPE && wp_trash_post( $id ) ? 'trashed' : 'none' );
 				break;
 		}
-		wp_safe_redirect( self::url( $args ) );
+		wp_safe_redirect( self::url( $args + array( 'tab' => $tab ), $tab ) );
 		exit;
 	}
 }
