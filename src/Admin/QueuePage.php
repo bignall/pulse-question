@@ -122,6 +122,7 @@ final class QueuePage {
 					self::TAB_TODAY,
 					__( 'Today', 'pulse-question' ),
 					static function () use ( $today ): void {
+						self::title( __( 'Today\'s question', 'pulse-question' ) );
 						self::notice( self::TAB_TODAY );
 						self::todayPanel( $today );
 					}
@@ -130,6 +131,7 @@ final class QueuePage {
 					self::TAB_NEXT,
 					__( 'Up next', 'pulse-question' ),
 					static function () use ( $today, $queue ): void {
+						self::title( __( 'Up next', 'pulse-question' ) );
 						self::notice( self::TAB_NEXT );
 						self::nextPanel( $today, $queue );
 					},
@@ -140,6 +142,11 @@ final class QueuePage {
 					self::TAB_WAITING,
 					__( 'Waiting for approval', 'pulse-question' ),
 					static function () use ( $waiting ): void {
+						self::title(
+							__( 'Waiting for approval', 'pulse-question' ),
+							$waiting ? self::actionUrl( 'pulse_question_approve_all' ) : '',
+							__( 'Approve all', 'pulse-question' )
+						);
 						self::notice( self::TAB_WAITING );
 						self::waitingPanel( $waiting );
 					},
@@ -149,6 +156,7 @@ final class QueuePage {
 					self::TAB_ADD,
 					__( 'Add questions', 'pulse-question' ),
 					static function (): void {
+						self::title( __( 'Add questions', 'pulse-question' ) );
 						self::notice( self::TAB_ADD );
 						self::addPanel();
 					}
@@ -157,6 +165,7 @@ final class QueuePage {
 					self::TAB_CLAUDE,
 					__( 'Write with Claude', 'pulse-question' ),
 					static function (): void {
+						self::title( __( 'Write with Claude', 'pulse-question' ) );
 						self::notice( self::TAB_CLAUDE );
 						self::claudePanel();
 					}
@@ -165,6 +174,21 @@ final class QueuePage {
 			?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * A tab's title, with a button beside it if there's an address for one.
+	 *
+	 * @param string $title  Title.
+	 * @param string $url    Where the button goes. '' for no button.
+	 * @param string $button The button's text.
+	 */
+	private static function title( string $title, string $url = '', string $button = '' ): void {
+		echo '<h2 class="pq-title">' . esc_html( $title );
+		if ( '' !== $url ) {
+			echo ' <a class="button button-small" href="' . esc_url( $url ) . '">' . esc_html( $button ) . '</a>';
+		}
+		echo '</h2>';
 	}
 
 	/** Whether the queue is shorter than the warning set in Settings. */
@@ -257,7 +281,6 @@ final class QueuePage {
 			return;
 		}
 		?>
-		<p class="pq-intro"><a class="button" href="<?php echo esc_url( self::actionUrl( 'pulse_question_approve_all' ) ); ?>"><?php esc_html_e( 'Approve all', 'pulse-question' ); ?></a></p>
 		<ul class="pq-list">
 			<?php foreach ( $waiting as $id ) : ?>
 				<li class="pq-row">
