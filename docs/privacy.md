@@ -28,7 +28,7 @@ Add a section about answers, the mailing list and Claude's checks to your privac
 
 ## Uninstalling
 
-Deactivating keeps everything. To remove all of Pulse Question's data when you delete the plugin, first tick **Settings → Uninstall**. Deleting the plugin then removes:
+Deactivating keeps everything. To remove all of Pulse Question's data when you delete the plugin, first tick the box under **Settings → Uninstall**, and confirm when you save. On a multisite network, that's on the main site, and it goes for every site in the network. Deleting the plugin then removes:
 
 - the questions, with their answers;
 - the categories;

@@ -9,12 +9,14 @@ declare(strict_types=1);
 
 namespace PulseQuestion\Admin;
 
+use PulseQuestion\App;
 use PulseQuestion\Claude\Generator;
 use PulseQuestion\Members\ConnectionTest;
 use PulseQuestion\Members\GoogleLogin;
 use PulseQuestion\Members\MailingList;
 use PulseQuestion\Questions;
 use PulseQuestion\Settings;
+use PulseQuestion\Vendor\Bignall\WPFoundation\Admin\Tabs;
 use PulseQuestion\Vendor\Bignall\WPFoundation\Plugin;
 use PulseQuestion\Vendor\Bignall\WPFoundation\Settings\Fields;
 use PulseQuestion\Sharing\Share;
@@ -27,10 +29,18 @@ final class SettingsPage {
 
 	public static function init( Plugin $plugin ): void {
 		$plugin->settingsPage( self::page() );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
 		add_action( 'admin_post_pulse_question_make_page', array( self::class, 'makePage' ) );
 		add_action( 'admin_post_pulse_question_test_list', array( self::class, 'testList' ) );
 		OutreachSettings::init();
 		self::screen()->init();
+	}
+
+	public static function assets( string $hook ): void {
+		if ( Questions::POST_TYPE . '_page_' . self::SLUG === $hook ) {
+			wp_enqueue_script( 'pq-uninstall-warning', App::url( 'assets/uninstall-warning.js' ), array( Tabs::enqueue() ), App::version(), true );
+			wp_enqueue_style( 'pq-uninstall-warning', App::url( 'assets/uninstall-warning.css' ), array(), App::version() );
+		}
 	}
 
 	/** The sharing keys' section, forms and handlers (this site only shares; it connects to none). */
@@ -84,8 +94,10 @@ final class SettingsPage {
 			->tab( 'pq-social', __( 'Social', 'pulse-question' ), static fn ( Fields $f ) => OutreachSettings::socialRows( $f->settings(), $flag ), __( 'Social sharing', 'pulse-question' ) )
 			->tab( 'pq-brand', __( 'Branding', 'pulse-question' ), array( self::class, 'brandRows' ) )
 			->tab( 'pq-sharing', __( 'Sharing', 'pulse-question' ), array( self::class, 'sharingRows' ) )
+			->tab( 'pq-uninstall', __( 'Uninstall', 'pulse-question' ), array( self::class, 'uninstallRows' ) )
 			->after(
-				static function (): void {
+				static function ( Page $page ): void {
+					self::uninstallWarning( $page );
 					self::makePageForm();
 					self::screen()->forms();
 				}
@@ -136,7 +148,6 @@ final class SettingsPage {
 			// Not shown, but kept: an unticked (missing) checkbox would turn it off.
 			echo '<tr hidden><td colspan="2"><input type="hidden" name="' . esc_attr( $f->settings()->field( 'todo_tasks' ) ) . '" value="' . esc_attr( (string) (int) $f->settings()->get( 'todo_tasks' ) ) . '" /></td></tr>';
 		}
-		$f->checkbox( 'remove_data', __( 'Uninstall', 'pulse-question' ), __( 'Delete all questions, their categories and these settings when the plugin is deleted', 'pulse-question' ) );
 		?>
 		<tr id="pq-show" class="wpf-settings__group">
 			<th scope="rowgroup" colspan="2">
@@ -152,6 +163,63 @@ final class SettingsPage {
 				echo '<p><button type="submit" form="pq-make-page" class="button">' . esc_html__( 'Create a page with today\'s question and past questions', 'pulse-question' ) . '</button></p>';
 			}
 		);
+	}
+
+	/** What deleting the plugin deletes. */
+	public static function uninstallRows( Fields $f ): void {
+		if ( self::decidesUninstall() ) {
+			$f->checkbox( 'remove_data', __( 'Uninstall', 'pulse-question' ), __( 'Delete all questions, their categories and these settings when the plugin is deleted', 'pulse-question' ), esc_html__( 'Turning the plugin off always keeps everything. Deleting it does too, unless you tick this box.', 'pulse-question' ) );
+			return;
+		}
+		$f->html(
+			__( 'Uninstall', 'pulse-question' ),
+			static function (): void {
+				echo '<p>' . esc_html__( 'On a network, this is set on the main site. If its box is ticked, deleting the plugin deletes the data of every site in the network, this one included.', 'pulse-question' ) . '</p>';
+			}
+		);
+	}
+
+	/** Whether this site's box decides: on a network, deleting the plugin follows the main site's. */
+	private static function decidesUninstall(): bool {
+		return ! is_multisite() || is_main_site();
+	}
+
+	/** Asked by uninstall-warning.js before saving with the uninstall box ticked. */
+	public static function uninstallWarning( Page $page ): void {
+		if ( ! self::decidesUninstall() ) {
+			return;
+		}
+		$count = array_sum( array_map( 'intval', array_diff_key( (array) wp_count_posts( Questions::POST_TYPE ), array( 'auto-draft' => 0 ) ) ) );
+		?>
+		<dialog class="pq-warning" aria-labelledby="pq-warning-title" data-form="<?php echo esc_attr( $page->formId() ); ?>" data-field="<?php echo esc_attr( Settings::store()->field( 'remove_data' ) ); ?>" data-tabs="<?php echo esc_attr( $page->tabsId() ); ?>" data-tab="pq-uninstall" data-mark="<?php esc_attr_e( 'Deleting the plugin will delete your questions', 'pulse-question' ); ?>">
+			<h2 id="pq-warning-title"><?php esc_html_e( 'Are you sure you want your questions deleted?', 'pulse-question' ); ?></h2>
+			<p><?php esc_html_e( 'You ticked “Delete all questions, their categories and these settings”. If you save this and later delete Pulse Question, you’ll lose:', 'pulse-question' ); ?></p>
+			<ul>
+				<?php if ( $count ) : ?>
+					<li>
+						<?php
+						/* translators: %s: number */
+						echo esc_html( sprintf( _n( '%s question, with its answers, votes and categories', 'All %s questions, with their answers, votes and categories', $count, 'pulse-question' ), number_format_i18n( $count ) ) );
+						?>
+					</li>
+				<?php endif; ?>
+				<li><?php esc_html_e( 'Your members’ Pulse Question details, such as their email choices (their accounts stay)', 'pulse-question' ); ?></li>
+				<li><?php esc_html_e( 'Your share images', 'pulse-question' ); ?></li>
+				<li><?php esc_html_e( 'Your settings, including any saved keys', 'pulse-question' ); ?></li>
+			</ul>
+			<?php if ( is_multisite() ) : ?>
+				<p><strong><?php esc_html_e( 'This site is the main site of a network, so this goes for every site in the network that uses the plugin, not just this one.', 'pulse-question' ); ?></strong></p>
+			<?php endif; ?>
+			<p><strong><?php esc_html_e( 'Your question pages will be gone, and this can’t be undone.', 'pulse-question' ); ?></strong></p>
+			<p><?php esc_html_e( 'Nothing is deleted today, and turning the plugin off never deletes anything.', 'pulse-question' ); ?></p>
+			<p class="pq-warning__buttons">
+				<button type="button" class="button button-primary" data-answer="keep" autofocus><?php esc_html_e( 'Keep my data', 'pulse-question' ); ?></button>
+				<button type="button" class="button pq-warning__delete" data-answer="delete"><?php esc_html_e( 'Yes, delete it all with the plugin', 'pulse-question' ); ?></button>
+				<button type="button" class="button-link" data-answer="back"><?php esc_html_e( 'Go back', 'pulse-question' ); ?></button>
+			</p>
+			<p class="description"><?php esc_html_e( '“Keep my data” unticks the box and saves your other changes. “Go back” saves nothing.', 'pulse-question' ); ?></p>
+		</dialog>
+		<?php
 	}
 
 	/** Branding, and whether to use the plugin's styles at all. */

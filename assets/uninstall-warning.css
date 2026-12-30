@@ -1,0 +1,8 @@
+/* The question before saving with the uninstall box ticked. */
+.pq-warning { width: calc(100% - 32px); max-width: 520px; box-sizing: border-box; padding: 24px 28px; border: 0; border-top: 4px solid #d63638; border-radius: 6px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3); }
+.pq-warning::backdrop { background: rgba(0, 0, 0, 0.6); }
+.pq-warning h2 { margin-top: 0; }
+.pq-warning ul { margin-left: 20px; list-style: disc; }
+.pq-warning__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 20px 0 12px; }
+.wp-core-ui .button.pq-warning__delete { border-color: #b32d2e; background: #fff; color: #b32d2e; }
+.wp-core-ui .button.pq-warning__delete:hover, .wp-core-ui .button.pq-warning__delete:focus { border-color: #8a2424; background: #b32d2e; color: #fff; }

@@ -4,7 +4,7 @@ Tags: question of the day, daily question, prompts, engagement, journal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.20.1
+Stable tag: 0.20.2
 License: GPLv2 or later
 
 A question of the day for WordPress: a queue you control, member answers checked by Claude, a daily email and share images.
@@ -93,6 +93,10 @@ Share links on question pages are plain links to Facebook, X, LinkedIn, Pinteres
 Share images use the Inter font by The Inter Project Authors, under the SIL Open Font License 1.1 (assets/fonts/LICENSE-Inter.txt).
 
 == Changelog ==
+
+= 0.20.2 =
+* The uninstall option has a tab of its own in Settings. If you choose to delete your data with the plugin, the tab shows a red mark, and saving asks you to confirm first.
+* On a multisite network, the option is only on the main site, because that is the one that counts, for every site in the network.
 
 = 0.20.1 =
 * Each tab in the Queue has a title at the top. Approve all is beside the Waiting for approval title.

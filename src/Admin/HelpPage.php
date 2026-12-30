@@ -224,7 +224,7 @@ final class HelpPage {
 				),
 				__( 'Will I lose my questions if I deactivate or delete the plugin?', 'pulse-question' ) => array(
 					/* translators: %s: Settings → General */
-					sprintf( __( 'No. Your questions and their answers are kept, and come back when you install it again. They’re only deleted if you delete the plugin after ticking <strong>Delete all questions, their categories and these settings</strong> under %s.', 'pulse-question' ), $general ),
+					sprintf( __( 'No. Your questions and their answers are kept, and come back when you install it again. They’re only deleted if you delete the plugin after ticking <strong>Delete all questions, their categories and these settings</strong> under %s.', 'pulse-question' ), self::settings( 'pq-uninstall', __( 'Settings → Uninstall', 'pulse-question' ) ) ),
 				),
 			),
 		);
